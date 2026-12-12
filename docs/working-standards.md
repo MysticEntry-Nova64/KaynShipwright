@@ -18,6 +18,12 @@ requirements, not a promise of exhaustive correctness.
   Flush must wait for the final state on disk; rejected writes must permit recovery.
   Discard drains/suppresses late writes and removes both recovery copies.
 
+## Make a hidden panel recoverable
+
+Group controls by task. Keep preferences out of frequent file operations. Register each search destination with aliases, a reachable target and any reveal step. Search should lead to the owning operation without bypassing review. A hidden panel needs a visible, named keyboard control outside the hidden subtree.
+
+Check an invalid edit alongside a warning. Verify the panel, collapsed counts and export eligibility together. Correct one, switch documents, undo, redo and recover. Keep cross-document recovery feedback independent from active-document validation. Compare a real pointer displacement before and after layout changes, since an unchanged zoom label cannot prove an unchanged pixel transform.
+
 ## Choose evidence that can reject the explanation
 
 1. State the expected behavior, affected owner and failure boundary before changing code.

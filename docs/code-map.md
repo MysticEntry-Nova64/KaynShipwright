@@ -1,6 +1,6 @@
 # Code map: functions, triggers and ownership
 
-This is the navigation guide for 2.0.1. Links point to owning source files; search the named symbol rather than depending on line numbers that drift. “Pointer” below means a code reference or a canvas pointer event, not an exposed native address.
+This is the navigation guide for 2.1.0. Links point to owning source files; search the named symbol rather than depending on line numbers that drift. “Pointer” below means a code reference or a canvas pointer event, not an exposed native address.
 
 ## Entry points and module boundaries
 
@@ -9,6 +9,9 @@ This is the navigation guide for 2.0.1. Links point to owning source files; sear
 | [main.cjs](../main.cjs) | `activatePrimary`, `app.whenReady`, IPC registrations | Process startup acquires a single-instance lock and creates the sandboxed window. The opt-in hidden smoke flag requires a separate explicit absolute profile before locking; default startup remains visible. A second process focuses the first. Native handlers validate sender/input before dialogs or disk writes. |
 | [preload.cjs](../preload.cjs), [desktop-api.ts](../src/desktop-api.ts) | typed `window.desktop` bridge | Explicit IPC methods cross the renderer boundary. Renderer has no Node integration; new windows and navigation are denied. |
 | [editor.ts](../src/editor.ts) | `load`, `newDocument`, `commit`, `render`, `draw` | Coordinates active project, view and session. `commit` validates completed edits, advances history/revision and schedules recovery. New loads add independent documents. |
+| [action-map.ts](../src/action-map.ts) and [find.ts](../src/find.ts) | `matches`, `installFind` | Ordered aliases and labels resolve to existing controls. The controller handles modal focus and reveals prerequisites before delegation. |
+| [inspector.ts](../src/inspector.ts) | `installInspector`, `anchoredBox` | The panel owns its disclosure and temporary right margin. Render passes one validation result to the panel and counts. Fit and changing documents clear the anchor. The SVG screen matrix remains the pointer transform. |
+| [mount-rows.ts](../src/mount-rows.ts) | `mountRows` | Reuse rows only while ordered IDs agree. Refresh details and pressed state independently. Selection remains in the editor. |
 | [studio-ui.ts](../src/studio-ui.ts) | `installStudioUI`, `refresh`, `filter`, `reviewState`, `fileState` | Layout selection, mount search, menus and export review. Host callbacks select mounts, redraw after layout changes and obtain export checks. This module never writes projects or owns history. Installed once per window. |
 | [core.ts](../src/core.ts) | `fromShip`, `parseProject`, `validate`, `toShip`, `resize`, `History` | Domain conversion, safe validation and bounded editing snapshots. Scaling validates source before cloning and candidate before publication. History retains at most 80 snapshots; immutable image strings are shared. |
 | [geometry.ts](../src/geometry.ts) | `edit`, `outlineErrors`, `addEngine`, `copyEngine`, `insertVertex`, `rectangleBounds` | Pure candidate transformations and geometry rules. Invalid candidates leave the current model unchanged. |

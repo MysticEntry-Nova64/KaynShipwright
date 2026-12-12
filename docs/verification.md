@@ -1,4 +1,14 @@
-# 2.0.1 verification
+# Shipwright 2.1.0 verification · 12 December 2026
+
+The Shipwright maintainer tested source `36651c678ac17ebd6e126e8404eea4027685c05a` from a clean Windows x64 clone with Node 26.13.1, npm 12.2.3, Electron 45.4.1 and Playwright 1.65.1. From the repository root, `npm ci` with a fresh npm cache, `npm run build`, `npm test` and `npm run package` passed. npm reported a blocked esbuild postinstall. The pinned Windows binary still built the editor. All 77 unit tests passed with no skips. Packaging verified 32 archive files against the input list and runtime metadata.
+
+The packaged executable passed the hidden launch, five outline-only class comparisons, fixed artwork and fallback, Harbor, startup, Studio and close suites. The checks included all ten Find destinations, expanded and collapsed inspector geometry, active validation counts through undo and document changes, startup with supplied location candidates, canceled and invalid folder choices, saved location reuse, export readback, saving and recovery after restart.
+
+Tests used disposable profiles, scripted native picker outcomes and local fixtures. There was no visible-window restoration test, physical display or screen reader assessment, game playtest, live-profile migration or installed build check. Historical aim and long-session limitations remain open.
+
+After building, set SHIPWRIGHT_EXECUTABLE to an absolute packaged executable, SHIPWRIGHT_TEST_HIDDEN to 1 and SHIPWRIGHT_LOCATION_CANDIDATES to []. Run `node -r ./tests/hidden-capture.cjs tests/harbor.cjs` first. Repeat with startup-ui.cjs, studio-ui.cjs and close-ui.cjs. Use fresh output locations. Hidden single-instance tests skip minimizing and restoring a visible window.
+
+# Historical 2.0.1 verification
 
 TypeScript/bundle build and all 73 unit tests passed, with no failures or skips. The actual portable executable and byte-identical side-by-side installed 2.0.1 copy, using the shipped opt-in isolated hidden smoke mode, passed fixed Wink startup with legacy Gentle/Serious preferences left unchanged, native close/Keep editing/Escape/reopen with the selected v4 farewell, exact PNG hashes/dimensions, missing-art DOM fallbacks, and supported 1080x720/1440x960 contexts at DPR1. Visual acceptance uses the reviewed portable normal-state captures and all ten reviewed installed captures, including correct fallback states. Two portable late-state negative capture frames were stale and are excluded from visual evidence; DOM assertions alone do not establish screenshot freshness. The 110px check is a supplemental below-minimum renderer probe. All owned app processes exited cleanly. Automation did not launch a visible user session; default startup guards/options were checked by the focused VM unit test. Previously verified deterministic persistence/source-round-trip/child-process fixtures are retained to reproduce this suite; they are not new mascot production behavior. Project AGENTS.md and working standards are intentional maintenance guidance. These scoped checks do not transfer every 2.0.0 suite to this release.
 

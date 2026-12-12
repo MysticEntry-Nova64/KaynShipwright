@@ -1,9 +1,10 @@
 # Release history
 
-These notes track Shipwright through **2.0.1**. The original v2.0.1 Windows download was retired because it bundled five Starsector reference sprites. The [current source and build instructions](../README.md#tested-source) produce an editor that ships Verdant and reads those references from a player's own installation. Earlier prototypes and the Studio preview were prereleases.
+These notes track Shipwright through **2.1.0**. The original v2.0.1 Windows download was retired because it bundled five Starsector reference sprites. The [current source and build instructions](../README.md#tested-source) produce an editor that ships Verdant and reads those references from a player's own installation. Earlier prototypes and the Studio preview were prereleases.
 
 | Version | Change |
 | --- | --- |
+| [2.1.0](release-2.1.0.md) | Harbor workspace, Find, retractable inspector and clearer installation guidance |
 | [2.0.1](release-2.0.1.md) | State-specific mascot artwork and retained reliability fixes |
 | [2.0.0](release-2.0.0.md) | Studio release |
 | [1.3.0-studio.1](release-1.3.0-studio.1.md) | Studio preview |

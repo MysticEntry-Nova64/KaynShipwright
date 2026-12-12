@@ -1,13 +1,5 @@
-# README screenshots
+# Shipwright interface captures
 
-Captured from the installed Kayn Shipwright V1.0.2 fixed Windows build on 1 November 2026.
+The README uses the packaged Windows x64 build of 2.1.0. The GIF shows the inspector closing and Find reopening it. It uses timed captures of the actual editor at 1280 × 840. The Studio, Canvas focus, 2.1.0 Oops and close screenshots come from the same session. They use the bundled Verdant example with no game installation selected.
 
-- `weapon-editor.png`: weapon selection, firing arc and mount properties.
-- `engine-editor.png`: engine position/direction/width handles and exact settings.
-- `geometry-tools.png`: collision vertices, shield/collision circles and the all-tools context menu.
-
-All three use the same original procedural Aurora demo drawing and authored example geometry, created for these documentation captures. No locally supplied Starsector ship sprite or class-reference artwork is visible. These are screenshots of the app, not interface mockups. They demonstrate editor features and do not establish target-game compatibility.
-
-This documents image provenance, not a new license grant for the application or third-party assets.
-
-The Studio, Canvas focus and close captures show the original Verdant demo. The 2.0.1 close and Oops crops show only the project interface and its original artwork.
+The unversioned close image and both 2.0.1 dialog crops are historical. The 1.0.2 weapon, engine and geometry images show the original procedural Aurora demo. These records describe provenance and do not grant additional rights over artwork.
