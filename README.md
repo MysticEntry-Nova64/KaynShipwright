@@ -77,7 +77,7 @@ Design packages contain editable projects, `.ship` layouts, sprites, labeled pre
 
 ### Tested source
 
-The maintainer verified Shipwright 2.1.0 at `36651c678ac17ebd6e126e8404eea4027685c05a`. To reproduce that source, run `git switch --detach 36651c678ac17ebd6e126e8404eea4027685c05a` from a clone, then use the commands below at the repository root. See [verification](docs/verification.md) for packaged checks and limits.
+The maintainer verified Shipwright 2.1.0 at `d22d4d85a2df359c865f858cb1cf71608e8bac60`. To reproduce that source, run `git switch --detach d22d4d85a2df359c865f858cb1cf71608e8bac60` from a clone, then use the commands below at the repository root. See [verification](docs/verification.md) for packaged checks and limits.
 
 Use a Node runtime that supports direct TypeScript execution. The source revision above was tested on Windows x64 with Node 26.13.1 and npm 12.2.3. Dependencies are pinned in `package-lock.json`.
 

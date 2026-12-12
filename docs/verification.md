@@ -1,6 +1,8 @@
 # Shipwright 2.1.0 verification · 12 December 2026
 
-The Shipwright maintainer tested source `36651c678ac17ebd6e126e8404eea4027685c05a` from a clean Windows x64 clone with Node 26.13.1, npm 12.2.3, Electron 45.4.1 and Playwright 1.65.1. From the repository root, `npm ci` with a fresh npm cache, `npm run build`, `npm test` and `npm run package` passed. npm reported a blocked esbuild postinstall. The pinned Windows binary still built the editor. All 77 unit tests passed with no skips. Packaging verified 32 archive files against the input list and runtime metadata.
+The Shipwright maintainer tested source `d22d4d85a2df359c865f858cb1cf71608e8bac60` from a clean Windows x64 clone with Node 26.13.1, npm 12.2.3, Electron 45.4.1 and Playwright 1.65.1. From the repository root, `npm ci` with a fresh npm cache, `npm run build`, `npm test` and `npm run package` passed. npm reported a blocked esbuild postinstall. The pinned Windows binary still built the editor. All 77 unit tests passed with no skips. Packaging verified 32 archive files against the input list and runtime metadata.
+
+After updating the packaging dependencies, npm audit reported zero findings on the lockfile. A clean rebuild at 7980ec953eeb3e2ed4049f3c13c0cf3d26c637b0 matched all 74 files of the original 2.1.0 portable folder byte for byte. The next revision corrected the hidden capture helper for launches without an argument list. The packaged launch and unsaved-close check passed again.
 
 The packaged executable passed the hidden launch, five outline-only class comparisons, fixed artwork and fallback, Harbor, startup, Studio and close suites. The checks included all ten Find destinations, expanded and collapsed inspector geometry, active validation counts through undo and document changes, startup with supplied location candidates, canceled and invalid folder choices, saved location reuse, export readback, saving and recovery after restart.
 
