@@ -26,8 +26,15 @@ test('Fit and zero-area startup use ordinary viewBox geometry',()=>{
 });
 
 test('Find routes have distinct destinations and searchable aliases',()=>{
-  assert.equal(new Set(routes.map(([id])=>id)).size,routes.length);
-  assert.equal(matches(' WARNINGS  checks ')[0][0],'inspector');
-  assert.equal(matches('folder')[0][0],'starsectorImport');
+  assert.equal(new Set(routes.map(item=>item.id)).size,routes.length);
+  assert.equal(matches(' WARNINGS  checks ')[0].id,'inspector');
+  assert.equal(matches('folder')[0].id,'starsectorImport');
   assert.equal(matches('appearance').length,0);
 });
+test('Natural requests reach their specific control without taking an irreversible action',()=>{
+ for(const [text,id] of Object.entries({
+  'change ship name':'name','make ship bigger':'scale','change image':'spritePath',
+  'hide grid':'showGrid','something is wrong':'inspector','start over':'resetWorkspace',
+  'ship folder':'starsectorImport','tool help & colors':'helpAction'
+ }))assert.equal(matches(text)[0]?.id,id,text)
+})

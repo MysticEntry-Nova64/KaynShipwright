@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const {fileAction}=require('./studio-test-helpers.cjs')
 module.exports=async({p,q,key,shot,size,focus})=>{
- const tab=q('#inspectorToggle'), layout=q('#layoutMode')
+ const tab=q('#inspectorToggle'), tools=q('#toolsToggle')
  const position=()=>p.evaluate(()=>{
    const {x,y,width}=document.querySelector('#canvas image').getBoundingClientRect()
    return [x,y,width,document.querySelector('#canvas').clientWidth]
@@ -52,11 +52,12 @@ module.exports=async({p,q,key,shot,size,focus})=>{
  await tab.click();await check(0,1);await shot('Warning')
  await q('#undo').click();await check(0,0)
  await q('#redo').click();await check(0,1)
- await layout.selectOption('studio')
- assert.ok(await q('#inspector').isVisible())
- assert.equal(await tab.isVisible(),false)
+ await tools.click()
+ await check(0,1)
+ assert.ok(await tab.isVisible())
+ await tab.click()
  await q('#hullId').fill('bad id');await q('#hullId').press('Tab')
- await layout.selectOption('focus');await tab.click()
+ await tools.click();await tab.click()
  await check(1,1)
  await q('#workspaceState').filter({hasText:'check each design'}).waitFor()
  assert.match(await tab.ariaSnapshot(), /Show inspector/)

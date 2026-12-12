@@ -21,9 +21,9 @@ const path=require('node:path');
   cdp=await page.context().newCDPSession(page);
   for(let batch=0;batch<7;batch++){
    for(let edit=0;edit<100;edit++){
-    await page.locator('#arc').evaluate((input,value)=>{input.value=String(value);input.dispatchEvent(new Event('change',{bubbles:true}));},edit%2?90:180);
+    await page.locator('#arc').evaluate((input,value)=>{input.value=String(value);input.dispatchEvent(new Event('change',{bubbles:true}));if(document.getElementById('arc').value!==String(value))throw Error('Edit lost');},edit%2?90:180);
     if(edit%10===0){
-     await page.locator('#layoutMode').selectOption(edit%20?'studio':'focus');
+     if(await page.locator('#toolsPanel').isVisible()!==!!(edit%20))await page.locator('#toolsToggle').click();
      await page.locator('#reviewExport').click();await page.locator('#exportReviewClose').click();
     }
    }
@@ -35,7 +35,7 @@ const path=require('node:path');
   assert.ok(last.dom.jsEventListeners<=warm.dom.jsEventListeners+30,'listeners accumulate after equivalent boundaries');
   assert.ok(last.dom.nodes<=warm.dom.nodes+300,'DOM nodes accumulate after equivalent boundaries');
   assert.ok(last.renderer.usedSize-warm.renderer.usedSize<8*1024*1024,'small fixed workspace exceeds 8MiB post-warmup heap-growth budget');
-  await page.locator('#layoutMode').selectOption('studio');await page.setViewportSize({width:1080,height:720});
+  if(!await page.locator('#toolsPanel').isVisible())await page.locator('#toolsToggle').click();await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1080,720));await page.waitForFunction(()=>innerWidth===1080 && innerHeight===720);
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());
   await page.locator('#closeDialog').waitFor();
   await page.locator('.close-intro img').evaluate(img=>img.decode());
@@ -44,7 +44,7 @@ const path=require('node:path');
   assert.equal(await page.locator('#closeKeepEditing').evaluate(e=>e===document.activeElement),true);
   await page.screenshot({path:path.join(out,'close-minimum.png')});
   await page.keyboard.press('Escape');assert.equal(await page.locator('#closeDialog').isVisible(),false);
-  await page.setViewportSize({width:1440,height:960});
+  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1440,960));await page.waitForFunction(()=>innerWidth===1440 && innerHeight===960);
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());
   await page.locator('#closeDialog').waitFor();await page.locator('.close-intro img').evaluate(img=>img.decode());
   await page.screenshot({path:path.join(out,'close-studio.png')});

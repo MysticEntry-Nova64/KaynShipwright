@@ -1,3 +1,6 @@
+import { installGuidance } from './guidance';
+import { installReset } from './reset-workspace';
+import { recoveryIndicator } from './recovery-indicator';
 import { installStudioUI } from "./studio-ui";
 import { installDialogArtwork } from "./dialog-artwork";
 import {choosePackageMetadata,packageSettings,restorePackageSettings} from "./package-dialog";
@@ -10,6 +13,8 @@ import { preparePNGDrop, DROP_BYTES } from "./png-drop";
 import { installShipLibrary } from "./ship-library";
 
 import { installStartup } from './startup';
+import { lookup } from './action-map';
+import { createNavigation, checkDesign } from './navigation';
 import { installFind } from './find';
 import { installInspector, anchoredBox } from './inspector';
 import { mountRows } from './mount-rows';
@@ -127,30 +132,66 @@ let saveInFlight = false;
 
 interface DesignDocument {
  id:string; project:Project; dirty:boolean; history:History; session:DocumentSession;
- revisions:number[]; selected:string; zoom:number; tool:string; autoAttempted:boolean; outlineTask?:Promise<void>;
+ revisions:number[]; selected:string; zoom:number; tool:string; example?:boolean; autoAttempted:boolean; outlineTask?:Promise<void>;
 }
 const droppedDesigns:DesignDocument[]=[];
 let activeDrop=-1,workspaceReady=false,recoveryTimer:ReturnType<typeof setTimeout>|undefined;
+const indicator=recoveryIndicator($('workspaceState'));
 const recoveryWriter=new RecoveryWriter<WorkspaceSnapshot>(
  value=>window.desktop!.workspaceWrite(value),
- outcome=>{if(!outcome.ok)$('workspaceState').textContent =
-   String(outcome.error).endsWith('Invalid workspace document.')
-     ? 'Recovery failed — check each design for errors and correct them to retry.'
-     : 'Recovery failed — save projects: '+outcome.error;
- else if(!recoveryTimer)$('workspaceState').textContent='Workspace recovery up to date';}
+ outcome=>{
+   if(!outcome.ok)indicator.failed(outcome.error);
+   else if(!recoveryTimer)indicator.ready();
+ }
 );
-const studioUI=installStudioUI({
- selectMount(id){gestures.finish();selected=id;render();},
- layoutChanged(){gestures.finish();requestAnimationFrame(()=>project&&draw());},
- exportState(scope){const docs=scope==='all'?droppedDesigns:[droppedDesigns[activeDrop]];const active=docs.filter(Boolean);return {names:active.map(d=>d.project.hull.hullName),mounts:active.reduce((n,d)=>n+d.project.hull.weaponSlots.length,0),errors:active.flatMap(d=>validate(d.project).errors.map(e=>d.project.hull.hullName+': '+e))};}
-});
-const updateRows = mountRows($("mountList"), id => {
+function selectMount(id:string) {
   gestures.finish();
-  selected = id;
+  selected=id;
   render();
+}
+const studioUI=installStudioUI({
+ selectMount,
+
+ exportState(scope){
+   const docs=scope==='all'?droppedDesigns:[droppedDesigns[activeDrop]];
+   const active=docs.filter(Boolean);
+   return {
+     names:active.map(d=>d.project.hull.hullName),
+     mounts:active.reduce((n,d)=>n+d.project.hull.weaponSlots.length,0),
+     errors:active.flatMap(d=>checkDesign(d.project).lines.filter(line=>line.kind==='error').map(line=>({
+       text:d.project.hull.hullName+' · '+line.text,
+       open:()=> {
+         const index=droppedDesigns.indexOf(d);
+         if(index<0)return;
+         openDropped(index);
+         navigation.go(line.action ?? lookup('inspector'));
+       }
+     })))
+   };
+ }
 });
+const updateRows = mountRows($("mountList"), selectMount);
 const inspector = installInspector(() => gestures.finish(), () => { if (project) draw(); });
-installFind(inspector.reveal);
+const navigation=createNavigation({
+  ids:()=>project?.hull.weaponSlots.map(s=>s.id) ?? [],
+  select:selectMount,
+  revealTools:inspector.revealTools,
+  reveal:inspector.reveal
+});
+installFind(navigation);
+installGuidance();
+installReset(()=>{
+  gestures.finish();
+  const persisted=inspector.reset();
+  document.querySelectorAll<HTMLDetailsElement>('#toolsPanel details,.file-menu').forEach(el=>el.open=false);
+  const search=$<HTMLInputElement>('mountSearch');
+  search.value='';
+  search.dispatchEvent(new Event('input'));
+  document.querySelectorAll<HTMLInputElement>('#layerControls input[type=checkbox]').forEach(el=>el.checked=el.defaultChecked);
+  $('toolsPanel').scrollTop=$('inspector').scrollTop=$('mountList').scrollTop=0;
+  if(project)$('fit').click();
+  return persisted;
+});
 function newDocument(p:Project,unsaved:boolean):DesignDocument {
  const owner=new DocumentSession();owner.load(unsaved);
  return {id:crypto.randomUUID(),project:p,dirty:owner.dirty,history:new History(p),session:owner,revisions:[owner.revision],selected:'',zoom:1,tool:'weapons',autoAttempted:false};
@@ -160,7 +201,7 @@ function rememberDrop(){
  Object.assign(d,{project,dirty:session.dirty,history,session,revisions:historyRevisions,selected,zoom,tool:val('editTool')});
 }
 function snapshotWorkspace():WorkspaceSnapshot {
- rememberDrop();return {format:1,packageSettings:packageSettings(),active:activeDrop,documents:droppedDesigns.map(d=>({id:d.id,project:clone(d.project),dirty:d.session.dirty,zoom:d.zoom,selected:d.selected,tool:d.tool,autoAttempted:d.autoAttempted}))};
+ rememberDrop();return {format:1,packageSettings:packageSettings(),active:activeDrop,documents:droppedDesigns.map(d=>({id:d.id,project:clone(d.project),dirty:d.session.dirty,zoom:d.zoom,selected:d.selected,tool:d.tool,example:d.example===true,autoAttempted:d.autoAttempted}))};
 }
 function persistWorkspace():void{
  if(!workspaceReady||!window.desktop||activeDrop<0)return;
@@ -168,7 +209,15 @@ function persistWorkspace():void{
  recoveryWriter.enqueue(snapshotWorkspace());
 }
 document.addEventListener('package-settings-changed',()=>scheduleRecovery());
-function scheduleRecovery(){if(!workspaceReady)return;clearTimeout(recoveryTimer);$('workspaceState').textContent='Updating workspace recovery…';recoveryTimer=setTimeout(()=>{recoveryTimer=undefined;try{persistWorkspace();}catch(error){$('workspaceState').textContent='Recovery failed — save projects: '+error;}},350);}
+function scheduleRecovery(){
+ if(!workspaceReady)return;
+ clearTimeout(recoveryTimer);
+ indicator.pending();
+ recoveryTimer=setTimeout(()=>{
+   recoveryTimer=undefined;
+   try{persistWorkspace()}catch(error){indicator.failed(error)}
+ },350);
+}
 function drawDropped(){
  if(project)studioUI.fileState(session.dirty);
  const panel=$('droppedPanel'),list=$('droppedDesigns');panel.hidden=!droppedDesigns.length;
@@ -180,7 +229,7 @@ function drawDropped(){
  list.replaceChildren();
  droppedDesigns.forEach((d,i)=>{
   const button=document.createElement('button');button.type='button';button.dataset.dropIndex=String(i);button.classList.toggle('active',i===activeDrop);
-  const img=document.createElement('img');img.src=d.project.image;img.alt='';const label=document.createElement('span');label.textContent=d.project.hull.hullName+' · '+d.project.hull.hullSize+(d.session.dirty?' *':'');button.append(img,label);button.onclick=()=>openDropped(i);
+  const img=document.createElement('img');img.src=d.project.image;img.alt='';const label=document.createElement('span');label.textContent=d.project.hull.hullName+' · '+d.project.hull.hullSize+(d.example?' · Example':'')+(d.session.dirty?' *':'');button.append(img,label);button.onclick=()=>openDropped(i);
   button.oncontextmenu=event=>{event.preventDefault();if(droppedDesigns.length===1){status('Keep at least one ship open.');return;}if(d.session.dirty&&!confirm('Close this unsaved design? Save it first to keep a project copy.'))return;gestures.finish();rememberDrop();const current=droppedDesigns[activeDrop];droppedDesigns.splice(i,1);activeDrop=-1;activateDocument(Math.max(0,droppedDesigns.indexOf(current)));scheduleRecovery();};
   button.title='Switch ship. Right-click to close this design.';list.append(button);
  });
@@ -206,7 +255,7 @@ async function generateAndApplyOutline(d:DesignDocument){
  }catch(error){status('Automatic outline skipped: '+error);scheduleRecovery();}
 }
 async function restoreWorkspace(){
- try{const result=await window.desktop?.workspaceRead();if(result?.workspace){const saved=result.workspace;restorePackageSettings(saved.packageSettings);for(const d of saved.documents){const doc=newDocument(d.project,d.dirty);Object.assign(doc,{id:d.id,zoom:d.zoom,selected:d.selected,tool:d.tool,autoAttempted:d.autoAttempted});droppedDesigns.push(doc);}activateDocument(saved.active);workspaceReady=true;$('workspaceState').textContent='Workspace recovery up to date';status('Restored '+droppedDesigns.length+' designs, including unsaved drafts. Undo starts fresh after reopening.'+(result.warning?' '+result.warning:''));for(const d of droppedDesigns)void autoOutline(d);return;}
+ try{const result=await window.desktop?.workspaceRead();if(result?.workspace){const saved=result.workspace;restorePackageSettings(saved.packageSettings);for(const d of saved.documents){const doc=newDocument(d.project,d.dirty);Object.assign(doc,{id:d.id,zoom:d.zoom,selected:d.selected,tool:d.tool,example:d.example===true,autoAttempted:d.autoAttempted});droppedDesigns.push(doc);}activateDocument(saved.active);workspaceReady=true;indicator.ready();status('Restored '+droppedDesigns.length+' designs, including unsaved drafts. Undo starts fresh after reopening.'+(result.warning?' '+result.warning:''));for(const d of droppedDesigns)void autoOutline(d);return;}
   await example();workspaceReady=true;if(result?.warning)status(result.warning);scheduleRecovery();
  }catch(error){await example();workspaceReady=true;status('Workspace could not be restored: '+error);}
 }
@@ -372,8 +421,8 @@ function draw() {
 
     ht = (h.height + margin * 2) / zoom;
 
-  const box = inspector.right
-    ? anchoredBox(svg.clientWidth, svg.clientHeight, w, ht, inspector.right)
+  const box = inspector.right || inspector.left
+    ? anchoredBox(svg.clientWidth, svg.clientHeight, w, ht, inspector.right, inspector.left)
     : {w, h:ht, shift:0};
   svg.replaceChildren();
   svg.setAttribute(
@@ -684,27 +733,20 @@ function render() {
 
   geometry?.render();
 
-  const checks = validate(project);
+  const checks = checkDesign(project);
   inspector.update(checks);
 
   $("checks").replaceChildren();
 
-  for (const [text, cls] of [
-
-    ...checks.errors.map((x) => [x, "error"]),
-
-    ...checks.warnings.map((x) => [x, "warning"]),
-
-  ]) {
-
-    const p = document.createElement("div");
-
-    p.className = cls;
-
-    p.textContent = text;
-
-    $("checks").append(p);
-
+  for (const {text,kind,action} of checks.lines) {
+    const row=document.createElement(action?'button':'div');
+    row.className=kind;
+    row.textContent=text;
+    if(action){
+      row.title='Go to '+action.name;
+      row.onclick=()=>navigation.go(action);
+    }
+    $('checks').append(row);
   }
 
   if (!checks.errors.length && !checks.warnings.length)
@@ -723,9 +765,10 @@ function render() {
 
 }
 
-function load(p:Project,unsaved=false){
+function load(p:Project,unsaved=false,isExample=false){
  gestures.finish();rememberDrop();if(droppedDesigns.length>=16)throw Error('Workspace limit is 16 ships. Right-click a design to close it first.');
- droppedDesigns.push(newDocument(p,unsaved));activateDocument(droppedDesigns.length-1);
+ const doc=newDocument(p,unsaved);doc.example=isExample;
+ droppedDesigns.push(doc);activateDocument(droppedDesigns.length-1);
  status('Loaded '+p.hull.hullName+' · '+p.hull.weaponSlots.length+' mounts');void autoOutline();scheduleRecovery();
 }
 function mayReplace(){gestures.finish();return true;}
@@ -744,7 +787,7 @@ async function example() {
 
     const p = fromShip(hull, await dataURL(blob));
 
-    if (session.accepts(ticket)) load(p);
+    if (session.accepts(ticket)) load(p,false,true);
 
   } catch (e) {
 
@@ -953,6 +996,7 @@ on("save", () => {
       if (ok) {
 
         owner.finishSave(ticket);
+        document.example=false;
 
         if(owner===session)dirty=session.dirty;
         document.dirty=owner.dirty;
@@ -995,7 +1039,7 @@ async function batchAction(mode:'save'|'ship'|'package'){
   const metadata=mode==='package'?await choosePackageMetadata('Shipwright design pack',true):undefined;if(metadata===false){status('Package export canceled.');return;}
   const payload=[];for(const entry of entries)payload.push({id:entry.d.id,project:entry.project,...(mode==='package'?{preview:await previewPNG(entry.project)}:{})});
   const result=await window.desktop.batch(payload,mode,metadata);if(!result){status('Batch cancelled; nothing marked saved.');return;}
-  if(mode==='save')for(const r of result.results)if(r.ok){const entry=entries.find(e=>e.d.id===r.id)!;entry.d.session.finishSave(entry.ticket);entry.d.dirty=entry.d.session.dirty;}
+  if(mode==='save')for(const r of result.results)if(r.ok){const entry=entries.find(e=>e.d.id===r.id)!;entry.d.session.finishSave(entry.ticket);entry.d.example=false;entry.d.dirty=entry.d.session.dirty;}
   dirty=session.dirty;rememberDrop();drawDropped();scheduleRecovery();
   const failed=result.results.filter(r=>!r.ok);$('batchReport').hidden=false;$('batchReport').textContent=result.results.filter(r=>r.ok).length+' '+(mode==='save'?'saved':mode==='package'?'ships combined into one package':'exported')+', '+failed.length+' failed. '+result.directory+(failed.length?' — '+failed.map(r=>r.hullId+': '+r.error).join('; '):'');status($('batchReport').textContent!);
  }catch(error){status('Batch failed: '+error);}finally{batchInFlight=false;for(const id of ['saveAll','exportAll','exportShipsAll'])$<HTMLButtonElement>(id).disabled=false;}
@@ -1528,6 +1572,7 @@ svg.addEventListener(
 );
 
 window.addEventListener("keydown", (e) => {
+  if(document.querySelector("dialog[open]"))return;
 
   if ((e.target as HTMLElement).matches("input,select,textarea")) return;
 
@@ -1590,7 +1635,7 @@ void restoreWorkspace();
 
 new ResizeObserver(() => {
 
-  if (project && inspector.right) draw();
+  if (project && (inspector.right || inspector.left)) draw();
   else if (project) drawReferences(project);
 
 }).observe($("viewport"));
@@ -1624,6 +1669,7 @@ on("closeComparison", () => $<HTMLDialogElement>("comparisonDialog").close());
 $("referenceClass").addEventListener("change", () => drawReferences(project));
 
 const geometry = installGeometry({
+  chooseTool:navigation.tool,
 
   svg,
 

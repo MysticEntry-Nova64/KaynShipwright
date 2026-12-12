@@ -81,7 +81,7 @@ delete env.ELECTRON_RUN_AS_NODE
  await shot('StudioLarge')
  await q('#findAction').click()
  assert.equal(await focus(),'actionQuery')
- assert.equal(await q('#actions button').count(),10)
+ assert.equal(await q('#actions button').count(),20)
  await shot('Find')
  await key('Escape');assert.equal(await focus(),'findAction')
  await q('#openMenu summary').click();await key('Tab');await key('Control+f')
@@ -93,18 +93,18 @@ delete env.ELECTRON_RUN_AS_NODE
  await q('#actionQuery').fill('layer');await key('Control+f');await key('Escape')
  assert.equal(await focus(),'mountSearch')
  assert.equal(await q('#mountSearch').inputValue(),'ME01')
- for(const [query,target] of [['layers','#layerControls[open]'],['place mirror','#placementControls[open]'],['tool help','.tool-help[open]'],['find mount','#mountSearch:focus'],['compare','#comparisonDialog'],['folder','#importDialog'],['review','#exportReviewDialog'],['layout focus','#layoutMode:focus'],['scale ship','#shipDetails[open]']]){
- await q('#layoutMode').selectOption('focus')
+ for(const [query,target] of [['layers','#layerControls[open]'],['place mirror','#placementControls[open]'],['tool help','#helpDialog'],['find mount','#mountSearch:focus'],['compare','#comparisonDialog'],['folder','#importDialog'],['review','#exportReviewDialog'],['reset workspace','#resetDialog'],['scale ship','#shipDetails[open]']]){
+ if(await q('#toolsPanel').isVisible())await q('#toolsToggle').click()
  await key('Control+f');await q('#actionQuery').fill(query);await key('Enter')
  await q(target).waitFor()
  if(target.endsWith('Dialog'))await key('Escape')
  }
- await q('#layoutMode').selectOption('focus')
+ if(await q('#toolsPanel').isVisible())await q('#toolsToggle').click()
  await q('#focusMount').selectOption('LE01')
  await require('./inspector.cjs')({app,p,q,key,shot,size,focus})
  await shot('Focus')
  assert.deepEqual(errors,[])
- console.log('Ten destinations, escape return, modal guard and sizes passed')
+ console.log('Original destinations, escape return, modal guard and sizes passed')
  }finally{await app.evaluate(({app})=>app.exit(0)).catch(()=>{});await app.close()}
  }
 })().catch(e=>{console.error(e);process.exitCode=1})

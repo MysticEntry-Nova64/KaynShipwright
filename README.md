@@ -4,15 +4,15 @@
 
 **Build the layout. Keep your place. Review the export.**
 
-Offline Starsector hull-layout editor · Windows x64 · **2.1.0**
+Offline Starsector hull-layout editor · Windows x64 · **2.2.0**
 
 [Quick start](#start-building) · [Code map](docs/code-map.md) · [Release history](docs/releases.md)
 
 </div>
 
-![In Canvas focus, the inspector retracts without moving Verdant. Find opens the inspector again.](docs/images/shipwright-showcase.gif)
+![Verdant in the editor, Help, the clear canvas and a Find result leading to a field explanation](docs/images/shipwright-showcase.gif)
 
-**New in [2.1.0](docs/release-2.1.0.md)** · Press **Ctrl + F** to find a tool or type **inspector** to bring back hidden properties and export checks.
+**New in [2.2.0](docs/release-2.2.0.md)** · Start with the **Example** tab. Open **Help** for controls and colors, or press **Ctrl + F** and type **change ship name**.
 
 ## Start building
 
@@ -25,27 +25,24 @@ Game files are read-only import sources. New copies keep their own IDs. A design
 
 ## Find your way around Harbor
 
-Use **Find** beside the version or **Ctrl + F** to reach tools, layers, settings, the import browser and export review. Enter opens the first result. Escape returns to the previous control. A result in a hidden sidebar switches to Studio. The layout choice is remembered.
+**Find** opens the destination even when its panel is hidden. Enter opens the first result. Try **make ship bigger** for Scale or **hide grid** for the Canvas grid checkbox. Press Space there to toggle it. Hover over a field label or focus the field with the keyboard for a short explanation. Escape dismisses the tip.
 
-In **Canvas focus**, click the turquoise chevron or focus it and press Enter or Space. Closing the inspector keeps the drawing in place. Use **Fit** to recenter. A red × counts errors and a yellow triangle counts warnings for the selected design. Search for **inspector** to reopen the panel. Check every open design if workspace recovery fails. Corrections trigger another recovery attempt.
+Use the turquoise arrows to open or close either panel independently. Shipwright remembers both choices. Hiding the inspector keeps the drawing in place. **Fit** recenters it. A red × counts errors and a yellow triangle counts warnings for the active design. Try **something is wrong** in Find to reach the inspector.
+
+**Reset** asks before restoring the window and workspace defaults. It preserves your designs. If the panels are hard to reach, launch with `--show-panels` to show both on startup.
 
 If Oops appears, choose the Starsector installation folder containing `starsector-core`. **Not now** lets you continue editing. If the location is still unknown at the next launch, Shipwright will ask again. Use Find and type **folder** to open the import browser later.
 
-![Missing installation prompt with folder guidance and a temporary Not now option](docs/images/shipwright-2.1.0-oops.png)
-
-## A workspace with room to think
-
-| Studio, the default | Canvas focus, your choice |
-| --- | --- |
-| Tools and searchable mounts on the left, canvas in the middle, selected properties on the right. | Wider canvas with compact tool and mount pickers; the inspector remains available. |
-| Less-used ship, placement and layer settings open when needed. | Keeps the same design, edits, history and zoom. The layout choice is remembered. |
+![Missing installation prompt with folder guidance and a temporary Not now option](docs/images/shipwright-2.2.0-oops.png)
 
 <details>
-<summary>See the two layouts</summary>
+<summary>See the editor, clear canvas and Help</summary>
 
-![Studio workspace](docs/images/studio.png)
+![Both panels visible](docs/images/studio.png)
 
-![Canvas focus workspace](docs/images/canvas-focus.png)
+![Both panels hidden](docs/images/canvas-focus.png)
+
+![Help beside Find opens the control and color guide](docs/images/shipwright-2.2.0-help.png)
 
 </details>
 
@@ -69,7 +66,7 @@ Right-click the canvas for the tool menu. Escape cancels an active gesture. Save
 
 The close screen offers **Keep editing**, **Close with recovery**, and **Close all**. Keep editing has initial focus; Escape returns to the workspace. Close with recovery waits for the write. Close all explicitly clears the two workspace recovery copies; saved project files stay on disk.
 
-![Current farewell assistant and explicit close choices](docs/images/shipwright-2.1.0-close.png)
+![Current farewell assistant and explicit close choices](docs/images/shipwright-2.2.0-close.png)
 
 Design packages contain editable projects, `.ship` layouts, sprites, labeled previews and one SHA-256 manifest. Combined export creates one pack for all selected designs. Package name/version are export metadata. Recognized packages update through staged publication; unrecognized folders and conflicting paths block replacement.
 
@@ -77,9 +74,9 @@ Design packages contain editable projects, `.ship` layouts, sprites, labeled pre
 
 ### Tested source
 
-The maintainer verified Shipwright 2.1.0 at `d22d4d85a2df359c865f858cb1cf71608e8bac60`. To reproduce that source, run `git switch --detach d22d4d85a2df359c865f858cb1cf71608e8bac60` from a clone, then use the commands below at the repository root. See [verification](docs/verification.md) for packaged checks and limits.
+Run these commands from the 2.2.0 checkout. See [verification](docs/verification.md) for packaged checks and limits.
 
-Use a Node runtime that supports direct TypeScript execution. The source revision above was tested on Windows x64 with Node 26.13.1 and npm 12.2.3. Dependencies are pinned in `package-lock.json`.
+Use a Node runtime that supports direct TypeScript execution. This version was tested on Windows x64 with Node 26.13.1 and npm 12.2.3. Dependencies are pinned in `package-lock.json`.
 
 Follow the [working standards](docs/working-standards.md) for ownership, file preservation,
 failure/recovery checks and evidence. `npm run test:persistence` runs the focused file
@@ -101,19 +98,20 @@ npm run package
 For an isolated verification of the portable build, run these commands from the checkout root. An empty installation list exercises the dimensions-only comparison. To also check locally installed reference sprites, use a fresh profile and set `SHIPWRIGHT_LOCATION_CANDIDATES` to a JSON array containing the game installation folder.
 
 ```powershell
-$env:SHIPWRIGHT_EXECUTABLE = (Resolve-Path 'release-v2.1.0/portable/Kayn Shipwright-win32-x64/Kayn Shipwright.exe').Path
+$env:SHIPWRIGHT_EXECUTABLE = (Resolve-Path 'release-v2.2.0/portable/Kayn Shipwright-win32-x64/Kayn Shipwright.exe').Path
 $env:SHIPWRIGHT_USER_DATA = Join-Path ([IO.Path]::GetTempPath()) ('shipwright-check-' + [guid]::NewGuid())
 $env:SHIPWRIGHT_TEST_HIDDEN = '1'
 $env:SHIPWRIGHT_LOCATION_CANDIDATES = '[]'
 npm run test:packaged
 npm run test:classes
 node -r ./tests/hidden-capture.cjs tests/harbor.cjs
+node -r ./tests/hidden-capture.cjs tests/guidance.cjs
 ```
 
 For the other UI suites, use an ordinary test window with a disposable profile:
 
 ```powershell
-$env:SHIPWRIGHT_EXECUTABLE = (Resolve-Path 'release-v2.1.0/portable/Kayn Shipwright-win32-x64/Kayn Shipwright.exe').Path
+$env:SHIPWRIGHT_EXECUTABLE = (Resolve-Path 'release-v2.2.0/portable/Kayn Shipwright-win32-x64/Kayn Shipwright.exe').Path
 Remove-Item Env:SHIPWRIGHT_TEST_HIDDEN -ErrorAction SilentlyContinue
 $env:SHIPWRIGHT_USER_DATA = Join-Path $PWD 'test-results/disposable-profile'
 node tests/studio-ui.cjs

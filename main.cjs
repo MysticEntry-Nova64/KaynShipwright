@@ -1,5 +1,13 @@
 const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const path = require("node:path");
+// Electron reports the work area in device-independent units. Leave room
+// for the frame rounding outward on a scaled display with little spare space.
+function windowPlan({workArea:area,scaleFactor}) {
+  const pad=scaleFactor>1 ? 2 : 0;
+  const width=Math.min(1440,Math.max(1,area.width-2*pad));
+  const height=Math.min(960,Math.max(1,area.height-2*pad));
+  return {width,height,minWidth:Math.min(1080,width),minHeight:Math.min(720,height)};
+}
 app.setName("Kayn Shipwright");
 const normalUserData = path.join(app.getPath("appData"), "Kayn Shipwright");
 const explicitUserData = process.env.SHIPWRIGHT_USER_DATA;
@@ -39,10 +47,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     win = new BrowserWindow({
       show: !hiddenSmoke,
-      width: 1440,
-      height: 960,
-      minWidth: 1080,
-      minHeight: 720,
+      ...windowPlan(require('electron').screen.getPrimaryDisplay()),
       backgroundColor: "#10171b",
       title: `Kayn Shipwright V${app.getVersion()}`,
       webPreferences: {
@@ -81,7 +86,28 @@ if (!app.requestSingleInstanceLock()) {
       window: win,
       directory: path.join(app.getPath("userData"), "imported-ships"),
     });
-    win.loadFile("index.html");
+    // A diagnostic launch can ignore panel preferences without deleting the profile.
+    win.loadFile("index.html", process.argv.includes("--show-panels") ? {hash:"show-panels"} : {});
+  });
+  ipcMain.handle('reset-window',event=>{
+    if(!win || win.isDestroyed() || event.sender!==win.webContents ||
+       event.senderFrame!==win.webContents.mainFrame)throw Error('Invalid window');
+    const display=require('electron').screen.getDisplayMatching(win.getBounds());
+    const {workArea}=display;
+    const {width,height,minWidth,minHeight}=windowPlan(display);
+    if(win.isFullScreen())win.setFullScreen(false);
+    if(win.isMaximized())win.unmaximize();
+    win.setMinimumSize(minWidth,minHeight);
+    const x=workArea.x+Math.floor((workArea.width-width)/2);
+    const y=workArea.y+Math.floor((workArea.height-height)/2);
+    win.setBounds({x,y,width,height});
+    const actual=win.getBounds();
+    const tolerance=display.scaleFactor>1 ? 2 : 1;
+    return Math.abs(actual.width-width)<=tolerance && Math.abs(actual.height-height)<=tolerance &&
+      Math.abs(actual.x-x)<=tolerance && Math.abs(actual.y-y)<=tolerance &&
+      actual.x>=workArea.x && actual.y>=workArea.y &&
+      actual.x+actual.width<=workArea.x+workArea.width &&
+      actual.y+actual.height<=workArea.y+workArea.height;
   });
   ipcMain.handle("save", async (event, { name, text }) => {
     if (

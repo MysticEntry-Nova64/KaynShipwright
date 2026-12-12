@@ -12,7 +12,7 @@ This is the navigation guide for 2.1.0. Links point to owning source files; sear
 | [action-map.ts](../src/action-map.ts) and [find.ts](../src/find.ts) | `matches`, `installFind` | Ordered aliases and labels resolve to existing controls. The controller handles modal focus and reveals prerequisites before delegation. |
 | [inspector.ts](../src/inspector.ts) | `installInspector`, `anchoredBox` | The panel owns its disclosure and temporary right margin. Render passes one validation result to the panel and counts. Fit and changing documents clear the anchor. The SVG screen matrix remains the pointer transform. |
 | [mount-rows.ts](../src/mount-rows.ts) | `mountRows` | Reuse rows only while ordered IDs agree. Refresh details and pressed state independently. Selection remains in the editor. |
-| [studio-ui.ts](../src/studio-ui.ts) | `installStudioUI`, `refresh`, `filter`, `reviewState`, `fileState` | Layout selection, mount search, menus and export review. Host callbacks select mounts, redraw after layout changes and obtain export checks. This module never writes projects or owns history. Installed once per window. |
+| [studio-ui.ts](../src/studio-ui.ts) | `installStudioUI`, `refresh`, `filter`, `reviewState`, `fileState` | Mount search, menus and export review. Host callbacks select mounts, redraw after layout changes and obtain export checks. This module never writes projects or owns history. Installed once per window. |
 | [core.ts](../src/core.ts) | `fromShip`, `parseProject`, `validate`, `toShip`, `resize`, `History` | Domain conversion, safe validation and bounded editing snapshots. Scaling validates source before cloning and candidate before publication. History retains at most 80 snapshots; immutable image strings are shared. |
 | [geometry.ts](../src/geometry.ts) | `edit`, `outlineErrors`, `addEngine`, `copyEngine`, `insertVertex`, `rectangleBounds` | Pure candidate transformations and geometry rules. Invalid candidates leave the current model unchanged. |
 | [geometry-editor.ts](../src/geometry-editor.ts) | `installGeometry` | Tool fields, geometry handles and context actions delegate through host editing/gesture callbacks. |
@@ -52,9 +52,15 @@ This is the navigation guide for 2.1.0. Links point to owning source files; sear
 5. **Close:** native close sends `prepare-close` → renderer dialog focuses Keep editing. Recovery waits for writes; discard drains and suppresses late writes before clearing both copies. Pending saves/exports block closure. Failure keeps designs open and re-enables actions.
 6. **Import copy:** native source/parser/image checks → immutable library entry → asynchronous copy read → session ticket check → new independent document. Dialog cancellation or a newer load cannot publish stale results.
 
+## Finding and explaining controls
+
+Register plain-language terms in [action-map](../src/action-map.ts). Route to an existing control through [navigation](../src/navigation.ts) and check focus with both panels hidden. A search for a destructive or disruptive command must preserve the normal confirmation. [Panel state](../src/panel-state.ts) reads the old focus preference and defaults to visible panels when preferences are invalid. [Reset](../src/reset-workspace.ts) coordinates confirmation and feedback.
+
+[Guidance](../src/guidance.ts) owns the shared tooltip and Help dialog. Keep field text short, support keyboard dismissal and leave neighboring inputs and both edge controls clickable. Exercise hover and keyboard focus against a packaged build. See [guidance checks](../tests/guidance.cjs).
+
 ## UI source and extension rules
 
-[index.html](../index.html) owns semantic controls/dialogs; [style.css](../style.css) owns base surfaces; [studio.css](../studio.css) owns the Studio/focus shell. Keep control IDs unique. Focus grid selectors must override the existing workspace-panel `:has(...)` selector, including the minimum-width breakpoint. Close artwork is a fixed transparent asset. The dialog-artwork helper owns image load/error listeners for decorative fallbacks only; it owns no timer, application action or preference.
+[index.html](../index.html) owns semantic controls/dialogs; [style.css](../style.css) owns base surfaces; [studio.css](../studio.css) owns the workspace shell. Keep control IDs unique. Focus grid selectors must override the existing workspace-panel `:has(...)` selector, including the minimum-width breakpoint. Close artwork is a fixed transparent asset. The dialog-artwork helper owns image load/error listeners for decorative fallbacks only; it owns no timer, application action or preference.
 
 Keep model mutation inside the existing validation/history boundary. Add bridge operations explicitly rather than exposing Node to the renderer. Preserve session and pointer ownership across asynchronous work. Instance-lifetime listeners belong to their one window; a future remountable controller would need a matching disposal contract. Memory bounds by item count do not alone bound payload bytes.
 

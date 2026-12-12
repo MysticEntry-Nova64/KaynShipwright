@@ -1,4 +1,14 @@
-# Shipwright 2.1.0 verification · 12 December 2026
+# Shipwright 2.2.0 verification · 12 December 2026
+
+Windows x64, Node 26.13.1 and npm 12.2.3. The build, 83 unit tests and packaging passed. Tests ran in hidden Electron windows with disposable profiles. The packaged editor passed the launch and unsaved-close check.
+
+- `guidance.cjs` covered the Example marker through recovery, save and reopen, seven Find phrases, hidden panels, Help, keyboard focus, tooltip bounds and dismissal. A field tip initially intercepted an inspector click. Placement now clears the panel arrows and the packaged Harbor sequence passed again.
+- `harbor.cjs` checked three widths, inspector positioning, notifications and folder handling with fixtures. `menus.cjs` checked the footer, menus and dialogs. `reset.cjs` covered four panel combinations, cancellation, reset and restart.
+- `resilience.cjs` checked five launches, malformed preferences, temporary panel restore, failed writes and retry, and 100 synchronous interaction cycles. `field-origins.cjs` simulated display work areas.
+
+The checks do not establish physical multi-monitor or DPI behavior, native folder picker usability, long-session stability or how easily a first-time user understands the interface. Prior results below apply to their original versions.
+
+## Historical Shipwright 2.1.0 verification · 12 December 2026
 
 The Shipwright maintainer tested source `d22d4d85a2df359c865f858cb1cf71608e8bac60` from a clean Windows x64 clone with Node 26.13.1, npm 12.2.3, Electron 45.4.1 and Playwright 1.65.1. From the repository root, `npm ci` with a fresh npm cache, `npm run build`, `npm test` and `npm run package` passed. npm reported a blocked esbuild postinstall. The pinned Windows binary still built the editor. All 77 unit tests passed with no skips. Packaging verified 32 archive files against the input list and runtime metadata.
 

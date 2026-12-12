@@ -1,34 +1,46 @@
+import {loadPanels, savePanels} from './panel-state.ts';
 import type { validate } from './core';
 
-// Expand the visible world to the right while keeping the previous pixel scale.
+// Expand the visible world on either side while keeping the previous pixel scale.
 // The same SVG transform drives drawing and inverse pointer hit testing.
-export function anchoredBox(width:number, height:number, w:number, h:number, right:number) {
-  if (!right || width <= right || !height) return {w,h,shift:0};
-  const scale = Math.min((width-right)/w,height/h);
-  return {w:width/scale, h:height/scale, shift:right/(2*scale)};
+export function anchoredBox(width:number, height:number, w:number, h:number, right:number, left=0) {
+  if ((!right && !left) || width <= right+left || !height) return {w,h,shift:0};
+  const scale = Math.min((width-right-left)/w,height/h);
+  return {w:width/scale, h:height/scale, shift:(right-left)/(2*scale)};
 }
 
 export function installInspector(finish:()=>void, redraw:()=>void) {
   const panel = document.getElementById('inspector')!;
   const toggle = document.getElementById('inspectorToggle') as HTMLButtonElement;
   const summary = document.getElementById('issueSummary')!;
-  const layout = document.getElementById('layoutMode') as HTMLSelectElement;
-  let right = 0;
-  let counts = '';
+  const state=loadPanels();
+  const tools=document.getElementById('toolsPanel')!;
+  const edge=document.getElementById('toolsToggle') as HTMLButtonElement;
+  let right=0,left=0,counts='';
 
-  function expanded(open:boolean) {
+  function describe(button:HTMLButtonElement,open:boolean,name:string){
+    button.setAttribute('aria-expanded',String(open));
+    button.setAttribute('aria-label',(open?'Hide ':'Show ')+name);
+  }
+  function apply(){
+    document.body.dataset.layout=state.tools?'studio':'focus';
+    panel.hidden=!state.inspector;
+    describe(edge,state.tools,'editing tools');
+    describe(toggle,state.inspector,'inspector');
+  }
+  function set(side:'tools'|'inspector',open:boolean){
+    if(state[side]===open)return;
     finish();
-    right = open ? 0 : panel.offsetWidth;
-    panel.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.title = open ? 'Hide inspector' : 'Show inspector';
-    toggle.setAttribute('aria-label', toggle.title);
+    if(side==='tools')left=open?0:tools.offsetWidth;
+    else right=open?0:panel.offsetWidth;
+    state[side]=open;
+    apply();
+    savePanels(state);
     redraw();
   }
-  toggle.onclick = () => expanded(!!panel.hidden);
-  layout.addEventListener('change', () => {
-    if (layout.value !== 'focus' && panel.hidden) expanded(true);
-  });
+  apply();
+  edge.onclick=()=>set('tools',!state.tools);
+  toggle.onclick=()=>set('inspector',!state.inspector);
 
   function update({errors,warnings}:ReturnType<typeof validate>) {
     const next = [errors.length,warnings.length].join('/');
@@ -48,10 +60,18 @@ export function installInspector(finish:()=>void, redraw:()=>void) {
 
   return {
     update,
+    get left(){return left},
     get right(){return right},
-    center(){right=0},
+    center(){right=left=0},
+    reset(){
+      left=right=0;
+      state.tools=state.inspector=true;
+      apply();
+      return savePanels(state);
+    },
+    revealTools(){set('tools',true)},
     reveal(){
-      if (panel.hidden) expanded(true);
+      set('inspector',true);
       panel.focus();
     }
   };

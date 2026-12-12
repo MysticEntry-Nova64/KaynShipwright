@@ -14,7 +14,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
   assert.equal(info.name,'Kayn Shipwright');assert.equal(info.version,require('../package.json').version);assert.equal(info.profile,normal);assert.equal(path.resolve(info.executable).toLowerCase(),path.resolve(exe).toLowerCase());launches.push(info);
   await page.waitForFunction(()=>document.getElementById('count')?.textContent==='23');
   if(await page.locator('#locationDialog').isVisible())await page.locator('#locationLater').click();
-  assert.equal(await page.locator('#layoutMode').inputValue(),'studio');
+  assert.equal(await page.locator('#toolsPanel').isVisible(),true);
  }
  async function recover(){
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());await page.locator('#closeDialog').waitFor();await page.locator('.close-intro img').evaluate(img=>img.decode());

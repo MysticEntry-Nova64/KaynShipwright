@@ -14,9 +14,10 @@ export interface LibrarySummary extends SourceSummary {
 }
 
 export interface PackageMetadata {name:string;version:string}
-export interface WorkspaceSnapshot { packageSettings?:{single?:PackageMetadata;all?:PackageMetadata;singles?:Record<string,PackageMetadata>}; format: 1; active: number; documents: {id:string; project:Project; dirty:boolean; zoom:number; selected:string; tool:string; autoAttempted:boolean}[] }
+export interface WorkspaceSnapshot { packageSettings?:{single?:PackageMetadata;all?:PackageMetadata;singles?:Record<string,PackageMetadata>}; format: 1; active: number; documents: {id:string; project:Project; dirty:boolean; zoom:number; selected:string; tool:string; example?:boolean; autoAttempted:boolean}[] }
 export interface BatchResult {results:{id:string;hullId:string;ok:boolean;output?:string;error?:string}[];directory:string}
 export interface DesktopAPI {
+  resetWindow():Promise<boolean>;
   workspaceRead():Promise<{workspace:WorkspaceSnapshot|null;warning?:string}>;
   workspaceWrite(value:WorkspaceSnapshot):Promise<boolean>;
   batch(items:{id:string;project:Project;preview?:string}[],mode:'save'|'ship'|'package',metadata?:PackageMetadata):Promise<BatchResult|false>;

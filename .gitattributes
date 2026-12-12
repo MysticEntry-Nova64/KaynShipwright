@@ -2,3 +2,9 @@
 *.png binary
 /LICENSE text eol=lf
 *.kra binary
+
+# Keep the packaged shell identical in Windows checkouts.
+/*.css text eol=lf
+/index.html text eol=lf
+/main.cjs text eol=lf
+/preload.cjs text eol=lf

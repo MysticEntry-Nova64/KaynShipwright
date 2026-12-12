@@ -19,7 +19,7 @@ test('hidden smoke is opt-in, requires a separate absolute profile and never foc
    on(){}setMenuBarVisibility(){}loadFile(){}isDestroyed(){return false;}isMinimized(){return true;}
    restore(){calls.push('restore');}show(){calls.push('show');}focus(){calls.push('focus');}
   }
-  const electron={app,BrowserWindow:Window,ipcMain:{handle(){},on(){}},dialog:{},nativeImage:{}};
+  const electron={app,screen:{getPrimaryDisplay:()=>({workArea:{x:0,y:0,width:1920,height:1040},scaleFactor:1})},BrowserWindow:Window,ipcMain:{handle(){},on(){}},dialog:{},nativeImage:{}};
   const requireFake=(name:string)=>{
    if(name==='electron')return electron;if(name==='node:path')return path;
    if(name==='./save-service.cjs')return {saveFile(){}};
@@ -28,7 +28,7 @@ test('hidden smoke is opt-in, requires a separate absolute profile and never foc
    if(name==='./native/workspace-service.cjs')return {createWorkspaceStore(){return {};}};
    throw Error('Unexpected boundary: '+name);
   };
-  try{vm.runInNewContext(code,{require:requireFake,__dirname:fileURLToPath(new URL('..',import.meta.url)),process:{env,stderr:{write(){}},exit(value:number){exitCode=value;throw exited;}},console});ready();events.get('second-instance')?.();}
+  try{vm.runInNewContext(code,{require:requireFake,__dirname:fileURLToPath(new URL('..',import.meta.url)),process:{env,argv:['shipwright'],stderr:{write(){}},exit(value:number){exitCode=value;throw exited;}},console});ready();events.get('second-instance')?.();}
   catch(error){if(error!==exited)throw error;}
   return {calls,options,profile,exitCode};
  }

@@ -1,42 +1,47 @@
-import { matches, type Route } from './action-map';
+import type { Navigation } from './navigation';
 
-export function installFind(revealInspector:()=>void) {
+export function installFind(nav:Navigation) {
   const get=(id:string)=>document.getElementById(id)!;
-  const picker=(id:string)=>get(id) as HTMLSelectElement;
+
   const dialog=document.createElement('dialog');
   dialog.id='actionDialog';
   dialog.setAttribute('aria-labelledby','actionTitle');
-  dialog.innerHTML='<div class="comparisonHeader"><h2 id="actionTitle">Find an action</h2><button id="actionClose">Close</button></div><label>Search tools and settings<input type="search" autocomplete="off" id="actionQuery" placeholder="Try layers, scale or folder"></label><p role="status" id="actionCount"></p><div id="actions"></div>';
+  dialog.innerHTML='<div class="comparisonHeader"><h2 id="actionTitle">Find an action</h2><button id="actionClose">Close</button></div><label>Search tools and settings<input type="search" autocomplete="off" id="actionQuery" placeholder="Try hull ID, layers or LE01"></label><p role="status" id="actionCount"></p><div id="actions"></div>';
   document.body.append(dialog);
   const input=get('actionQuery') as HTMLInputElement;
-  function route([id]:Route) {
-    dialog.close();
-    if (id==='inspector') return revealInspector();
-    const target=id.startsWith('.')?document.querySelector<HTMLElement>(id)!:get(id);
-    if(target.closest('.object-sidebar')){
-      const set=(el:HTMLSelectElement,value:string)=>{
-        if(el.value!==value){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}))}
-      };
-      set(picker('layoutMode'),'studio');
-      if(['placementControls','mountSearch'].includes(id))set(picker('editTool'),'weapons');
-    }
-    if(target instanceof HTMLDetailsElement){
-      target.open=true;
-      target.querySelector('summary')!.focus();
-      target.scrollIntoView({block:'start'});
-    }else if(target instanceof HTMLButtonElement){
-      get('findAction').focus();
-      target.click();
-    }else target.focus();
-  }
   function populate(){
-    const items=matches(input.value);
+    const items=nav.search(input.value);
     get('actionCount').textContent=items.length?items.length+(items.length===1?' result':' results')+' · Enter opens the first match':'No matching action. Try a shorter word.';
-    get('actions').replaceChildren(...items.map(item=>{
+    const list=get('actions');
+    const browsing=!input.value.trim();
+    const groups=new Map<string,HTMLElement>();
+    const content=document.createDocumentFragment();
+    for(const item of items){
       const b=document.createElement('button');
-      b.textContent=item[1]; b.onclick=()=>route(item);
-      return b;
-    }));
+      b.textContent=item.name;
+      if(browsing){
+        let group=groups.get(item.area);
+        if(!group){
+          group=document.createElement('div');
+          group.setAttribute('role','group');
+          group.setAttribute('aria-label',item.area);
+          const title=document.createElement('h3');
+          title.textContent=item.area;
+          group.append(title);
+          groups.set(item.area,group);
+          content.append(group);
+        }
+        group.append(b);
+      }else{
+        const area=document.createElement('small');
+        area.textContent=item.area;
+        b.append(area);
+        content.append(b);
+      }
+      b.onclick=()=>{ dialog.close(); nav.go(item); };
+    }
+    list.replaceChildren(content);
+    list.scrollTop=0;
   }
   function open(){
     if(document.querySelector('dialog[open]'))return;
@@ -58,10 +63,11 @@ export function installFind(revealInspector:()=>void) {
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dialog.close();return}
     const buttons=Array.from(dialog.querySelectorAll<HTMLButtonElement>('#actions button'));
     if(e.key==='Enter'&&e.target===input){e.preventDefault();buttons[0]?.click()}
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&buttons.length){
       e.preventDefault();
       const i=buttons.indexOf(e.target as HTMLButtonElement)+(e.key==='ArrowDown'?1:-1);
-      (buttons[i]??input).focus();
+      if(e.target===input && e.key==='ArrowUp')buttons[buttons.length-1].focus();
+      else (buttons[i]??input).focus();
     }
   };
   document.addEventListener('keydown',e=>{

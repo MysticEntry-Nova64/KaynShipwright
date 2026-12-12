@@ -11,7 +11,9 @@ import {
 } from "./geometry";
 import type { Selection } from "./geometry";
 import type { GestureController } from "./gesture";
+import {tools,type Tool} from './action-map';
 interface Host {
+  chooseTool:(value:Tool)=>void;
   gestures: GestureController;
   invalidate: () => void;
   svg: SVGSVGElement;
@@ -512,15 +514,9 @@ export function installGeometry(host: Host) {
     heading.className = "menu-heading";
     heading.textContent = "Active tool";
     menu.append(heading);
-    for (const [value, title] of [
-      ["weapons", "Weapons"],
-      ["shield", "Shield"],
-      ["engines", "Engines"],
-      ["bounds", "Collision bounds"],
-    ]) {
+    for (const [value,title] of tools) {
       action(title, () => {
-        input("editTool").value = value;
-        input("editTool").dispatchEvent(new Event("change"));
+        host.chooseTool(value);
         host.status(`${title} tool selected. Right-click for actions.`);
       });
       const button = menu.lastElementChild as HTMLButtonElement;

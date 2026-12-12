@@ -1,39 +1,27 @@
 import type { Project } from './core';
 
-interface ExportState { names: string[]; mounts: number; errors: string[] }
+interface ExportState { names: string[]; mounts: number; errors: {text:string;open:()=>void}[] }
 interface Host {
   selectMount: (id: string) => void;
-  layoutChanged: () => void;
+
   exportState: (scope: string) => ExportState;
 }
 
 /** One controller per window. The host owns editing, history, IO and export. */
 export function installStudioUI(host: Host) {
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-  const layout = $<HTMLSelectElement>('layoutMode');
+
   const focus = $<HTMLSelectElement>('focusMount');
   const search = $<HTMLInputElement>('mountSearch');
   const tool = $<HTMLSelectElement>('editTool');
   const focusTool = $<HTMLSelectElement>('focusTool');
-  const preference = 'shipwright.studio.layout.v1';
+
 
   focusTool.addEventListener('change', () => {
     tool.value = focusTool.value;
     tool.dispatchEvent(new Event('change', { bubbles: true }));
   });
   tool.addEventListener('change', () => { focusTool.value = tool.value; });
-  let saved: string | null = null;
-  try { saved = localStorage.getItem(preference); }
-  catch { /* Preferences are optional; editing remains available. */ }
-  layout.value = saved === 'focus' ? 'focus' : 'studio';
-  function applyLayout() { document.body.dataset.layout = layout.value; }
-  applyLayout();
-  layout.addEventListener('change', () => {
-    applyLayout();
-    try { localStorage.setItem(preference, layout.value); }
-    catch { /* Keep the chosen layout for this window. */ }
-    host.layoutChanged();
-  });
   focus.addEventListener('change', () => host.selectMount(focus.value));
 
   function filter() {
@@ -72,16 +60,28 @@ export function installStudioUI(host: Host) {
   function reviewState() {
     const state = host.exportState(scope.value);
     $('exportReviewSummary').textContent = state.names.join(', ') + ' · ' + state.mounts + ' weapon mounts';
-    $('exportReviewChecks').textContent = state.errors.length
-      ? state.errors.join('\n') : '✓ Layout checks passed for the selected scope.';
-    $('exportReviewChecks').className = state.errors.length ? 'error' : '';
+    const checks=$('exportReviewChecks');
+    checks.replaceChildren();
+    for(const issue of state.errors){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='error';
+      button.textContent=issue.text;
+      button.onclick=()=>{review.close();issue.open()};
+      checks.append(button);
+    }
+    if(!state.errors.length)checks.textContent='✓ Layout checks passed for the selected scope.';
     continueExport.disabled = !!state.errors.length;
-    $('exportReviewNext').textContent = format.value === 'package'
+    $('exportReviewNext').textContent = state.errors.length
+      ? 'Choose an issue above to return to the design. Correct the errors before exporting.'
+      : format.value === 'package'
       ? 'Next: choose the package name/version, then its destination folder.'
       : 'Next: choose the layout file destination' + (scope.value === 'all' ? ' folder.' : '.');
   }
   $('reviewExport').addEventListener('click', () => {
-    reviewState(); review.showModal(); continueExport.focus();
+    reviewState(); review.showModal();
+    if(continueExport.disabled)$('exportReviewChecks').querySelector('button')?.focus();
+    else continueExport.focus();
   });
   $('exportReviewClose').addEventListener('click', () => review.close());
   scope.addEventListener('change', reviewState);
@@ -98,9 +98,10 @@ export function installStudioUI(host: Host) {
   });
 
   function fileState(dirty: boolean) {
+    if($('projectFileState').dataset.dirty===String(dirty))return;
     $('projectFileState').textContent = dirty
-      ? '● Unsaved changes — save a project copy'
-      : 'No new edits — recovery is separate from a project file';
+      ? '● Unsaved changes'
+      : 'No new edits';
     $('projectFileState').dataset.dirty = String(dirty);
   }
   return {

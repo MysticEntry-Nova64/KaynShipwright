@@ -11,9 +11,9 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .file-menu-items{position:absolute;z-index:1100;top:calc(100% + 6px);left:0;min-width:230px;padding:6px;display:flex;flex-direction:column;gap:4px;border:1px solid #5b737d;background:#172128;border-radius:6px;box-shadow:0 10px 30px #0009}
 .file-menu-items button{width:100%;justify-content:flex-start;text-align:left;white-space:nowrap;background:transparent;border:0}
 .file-menu-items button:hover{background:#304a55}
-.file-menu-items button.primary{background:#304a35;color:#d6efcd}
-.layout-picker{margin:0;display:flex;align-items:center;gap:7px;font-size:11px;color:#b4c9cc}
-.layout-picker select{width:125px;margin:0;padding:7px}
+
+
+
 #droppedPanel{flex:none;padding:7px 16px;display:flex;gap:9px 12px;align-items:center;flex-wrap:wrap;background:#142128}
 #droppedPanel>strong{font-size:11px}#droppedPanel>span{margin:0;font-size:11px}
 #workspaceState{margin-left:auto!important;color:#a7c0c7!important}
@@ -68,7 +68,7 @@ body[data-layout=focus] #focusTools{display:flex}
 #exportReviewDialog .comparisonHeader h2{margin:0}
 #exportReviewChecks{white-space:pre-line}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #b2e4a5;outline-offset:2px}
-@media(max-width:1150px){main,body:has(#droppedPanel:not([hidden])) main{grid-template-columns:216px minmax(300px,1fr) 270px}.studio-header{padding:8px 12px;gap:10px}.studio-header nav{gap:5px}.studio-header .eyebrow{font-size:8px}.layout-picker{gap:4px}body[data-layout=focus] main,body[data-layout=focus]:has(#droppedPanel:not([hidden])) main{grid-template-columns:minmax(300px,1fr) 270px}.toolbar #mode{display:none}}
+@media(max-width:1150px){main,body:has(#droppedPanel:not([hidden])) main{grid-template-columns:216px minmax(300px,1fr) 270px}.studio-header{padding:8px 12px;gap:10px}.studio-header nav{gap:5px}.studio-header .eyebrow{font-size:8px}body[data-layout=focus] main,body[data-layout=focus]:has(#droppedPanel:not([hidden])) main{grid-template-columns:minmax(300px,1fr) 270px}.toolbar #mode{display:none}}
 
 /* Character stays above the choice list: safe defaults and error space remain visible. */
 #closeDialog{width:min(600px,90vw);max-height:90vh;overflow:auto}.close-intro{display:flex;align-items:center;gap:20px;min-width:0}.close-intro img{width:160px;height:160px;object-fit:contain;flex:0 0 160px}.close-intro>div{min-width:0}#closeDescription{overflow-wrap:anywhere}.close-actions small{overflow-wrap:anywhere}@media(max-width:600px){.close-intro{gap:12px}.close-intro img{width:110px;height:110px;flex-basis:110px}}

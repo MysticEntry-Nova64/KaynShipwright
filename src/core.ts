@@ -122,7 +122,8 @@ export function assertFiniteJson(value: unknown): void {
     }
   }
 }
-export function validate(p: any) {
+export type IssueTarget = {field:'hullId'|'class'|'spritePath'} | {objectId:string};
+export function validate(p: any, locate?:(kind:'error'|'warning',index:number,target:IssueTarget)=>void) {
   const errors: string[] = [],
     warnings: string[] = [];
   try {
@@ -151,13 +152,19 @@ export function validate(p: any) {
   )
     errors.push("A PNG sprite is required.");
   if (typeof h.hullId !== "string" || !/^[a-zA-Z0-9_-]+$/.test(h.hullId))
-    errors.push("Hull ID must use letters, numbers, underscores or dashes.");
+    {
+      locate?.('error',errors.length,{field:'hullId'});
+      errors.push("Hull ID must use letters, numbers, underscores or dashes.");
+    }
   if (
     !["FRIGATE", "DESTROYER", "CRUISER", "CAPITAL_SHIP", "FIGHTER"].includes(
       h.hullSize,
     )
   )
-    errors.push("Invalid hull class.");
+    {
+      locate?.('error',errors.length,{field:'class'});
+      errors.push("Invalid hull class.");
+    }
   if (
     ![h.width, h.height].every(
       (n: number) => Number.isFinite(n) && n > 0 && n <= 16384,
@@ -181,7 +188,10 @@ export function validate(p: any) {
           /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part),
       )
   )
-    errors.push("Sprite path must be a safe relative graphics/*.png path.");
+    {
+      locate?.('error',errors.length,{field:'spritePath'});
+      errors.push("Sprite path must be a safe relative graphics/*.png path.");
+    }
   if (!Array.isArray(h.weaponSlots) || h.weaponSlots.length > 8192)
     return { errors: [...errors, "Missing weapon slots."], warnings };
   const ids = new Set<string>();
@@ -213,7 +223,10 @@ export function validate(p: any) {
         if (!Number.isFinite(x) || !Number.isFinite(y))
           errors.push(`${s.id}: screen coordinates overflow.`);
         else if (x < 0 || y < 0 || x > h.width || y > h.height)
-          warnings.push(`${s.id} is outside the sprite rectangle.`);
+          {
+            locate?.('warning',warnings.length,{objectId:s.id});
+            warnings.push(`${s.id} is outside the sprite rectangle.`);
+          }
       }
   }
   if (

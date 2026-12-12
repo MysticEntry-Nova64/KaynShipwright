@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("desktop", {
+  resetWindow: () => ipcRenderer.invoke('reset-window'),
   workspaceRead: () => ipcRenderer.invoke('workspace-read'),
   workspaceWrite: value => ipcRenderer.invoke('workspace-write',value),
   batch: (items,mode,metadata) => ipcRenderer.invoke('batch',{items,mode,metadata}),

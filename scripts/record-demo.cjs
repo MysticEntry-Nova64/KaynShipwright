@@ -22,9 +22,9 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
   await drag('[data-handle="aim"]',35,12,'Aim with direct feedback','The blue handle changes the selected mount’s direction.');
   await page.locator('#arc').fill('120');await page.locator('#arc').press('Tab');await shot(24,'Set a precise firing arc','Use exact fields alongside direct canvas editing.');
   await page.locator('#undo').click();await shot(12,'Undo and redo','Step back through completed edits.');await page.locator('#redo').click();await shot(12,'Undo and redo','Restore a change without losing your place.');
-  await page.locator('#layoutMode').selectOption('focus');await shot(36,'Canvas focus · More room for the hull','Keep the inspector and use the compact mount picker above the canvas.');
+  await page.locator('#toolsToggle').click();await shot(36,'Canvas focus · More room for the hull','Keep the inspector and use the compact mount picker above the canvas.');
   await page.locator('#focusMount').selectOption('ME02');await shot(18,'Same design, another view','Switch layout and selection while keeping edits and zoom.');
-  await page.locator('#layoutMode').selectOption('studio');await page.locator('#editTool').selectOption('engines');await page.locator('[data-geometry="engine"][data-index="0"]').click();await change('Engine width',18);await shot(30,'Engine geometry','Edit width, position, exhaust direction, length and style.');
+  await page.locator('#toolsToggle').click();await page.locator('#editTool').selectOption('engines');await page.locator('[data-geometry="engine"][data-index="0"]').click();await change('Engine width',18);await shot(30,'Engine geometry','Edit width, position, exhaust direction, length and style.');
   await page.locator('#editTool').selectOption('shield');await page.locator('[data-geometry="shield"]').click();await change('Shield radius',120);await shot(30,'Shield geometry','Adjust the center and radius with handles or exact fields.');
   await page.locator('#editTool').selectOption('bounds');await page.locator('[data-geometry="vertex"][data-index="0"]').click();await shot(30,'Collision geometry','Inspect and move vertices; completed edits are validated.');
   await page.locator('#editTool').selectOption('weapons');await page.locator('#mountList button').filter({hasText:'ME01'}).click();
