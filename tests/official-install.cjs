@@ -11,7 +11,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
  async function launch(){
   app=await _electron.launch({executablePath:exe,args:[],env});page=await app.firstWindow();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
   const info=await app.evaluate(({app})=>({name:app.getName(),version:app.getVersion(),profile:app.getPath('userData'),executable:app.getPath('exe'),pid:process.pid}));
-  assert.equal(info.name,'Kayn Shipwright');assert.equal(info.version,'2.0.0');assert.equal(info.profile,normal);assert.equal(path.resolve(info.executable).toLowerCase(),path.resolve(exe).toLowerCase());launches.push(info);
+  assert.equal(info.name,'Kayn Shipwright');assert.equal(info.version,require('../package.json').version);assert.equal(info.profile,normal);assert.equal(path.resolve(info.executable).toLowerCase(),path.resolve(exe).toLowerCase());launches.push(info);
   await page.waitForFunction(()=>document.getElementById('count')?.textContent==='23');
   if(await page.locator('#locationDialog').isVisible())await page.locator('#locationLater').click();
   assert.equal(await page.locator('#layoutMode').inputValue(),'studio');
@@ -28,6 +28,6 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
   const second=JSON.parse(await fs.readFile(path.join(normal,'workspace-v1.json'),'utf8'));assert.deepEqual(second,first);
   assert.equal(await hash(location),beforeLocation);assert.deepEqual(errors,[]);
   await fs.writeFile(path.join(out,'result.json'),JSON.stringify({passed:true,launches,normalProfile:true,normalRecoveryClose:true,restartWorkspaceEquality:true,locationPreserved:true,errors},null,2));
-  console.log('Official installed 2.0.0: real default profile, two launches, themed recovery close, exact workspace restart equality and location preservation PASS.');
+  console.log('Official installed build: real default profile, two launches, themed recovery close, exact workspace restart equality and location preservation PASS.');
  }finally{await app?.evaluate(({app})=>app.exit(0)).catch(()=>{});await app?.close().catch(()=>{});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

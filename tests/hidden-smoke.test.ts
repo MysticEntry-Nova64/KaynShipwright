@@ -12,7 +12,7 @@ test('hidden smoke is opt-in, requires a separate absolute profile and never foc
  function run(env:Record<string,string>){
   const events=new Map<string,()=>void>(),calls:string[]=[];let ready:()=>void=()=>{},options:any,profile='',exitCode:number|undefined;
   const exited={};
-  const app={setName(){},getVersion(){return '2.0.1';},getPath(){return appData;},setPath(_:string,value:string){profile=value;calls.push('setPath');},requestSingleInstanceLock(){calls.push('lock');return true;},quit(){},whenReady(){return {then(fn:()=>void){ready=fn;}};},on(name:string,fn:()=>void){events.set(name,fn);}};
+  const app={setName(){},getVersion(){return JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;},getPath(){return appData;},setPath(_:string,value:string){profile=value;calls.push('setPath');},requestSingleInstanceLock(){calls.push('lock');return true;},quit(){},whenReady(){return {then(fn:()=>void){ready=fn;}};},on(name:string,fn:()=>void){events.set(name,fn);}};
   class Window{
    webContents={send(){},isLoadingMainFrame(){return false;},setWindowOpenHandler(){},on(){},once(){}};
    constructor(value:any){options=value;calls.push('window');}

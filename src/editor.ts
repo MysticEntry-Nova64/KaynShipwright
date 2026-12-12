@@ -10,6 +10,9 @@ import { preparePNGDrop, DROP_BYTES } from "./png-drop";
 import { installShipLibrary } from "./ship-library";
 
 import { installStartup } from './startup';
+import { installFind } from './find';
+import { installInspector, anchoredBox } from './inspector';
+import { mountRows } from './mount-rows';
 
 import { DocumentSession } from "./document-session";
 
@@ -130,7 +133,10 @@ const droppedDesigns:DesignDocument[]=[];
 let activeDrop=-1,workspaceReady=false,recoveryTimer:ReturnType<typeof setTimeout>|undefined;
 const recoveryWriter=new RecoveryWriter<WorkspaceSnapshot>(
  value=>window.desktop!.workspaceWrite(value),
- outcome=>{if(!outcome.ok)$('workspaceState').textContent='Recovery failed — save projects: '+outcome.error;
+ outcome=>{if(!outcome.ok)$('workspaceState').textContent =
+   String(outcome.error).endsWith('Invalid workspace document.')
+     ? 'Recovery failed — check each design for errors and correct them to retry.'
+     : 'Recovery failed — save projects: '+outcome.error;
  else if(!recoveryTimer)$('workspaceState').textContent='Workspace recovery up to date';}
 );
 const studioUI=installStudioUI({
@@ -138,6 +144,13 @@ const studioUI=installStudioUI({
  layoutChanged(){gestures.finish();requestAnimationFrame(()=>project&&draw());},
  exportState(scope){const docs=scope==='all'?droppedDesigns:[droppedDesigns[activeDrop]];const active=docs.filter(Boolean);return {names:active.map(d=>d.project.hull.hullName),mounts:active.reduce((n,d)=>n+d.project.hull.weaponSlots.length,0),errors:active.flatMap(d=>validate(d.project).errors.map(e=>d.project.hull.hullName+': '+e))};}
 });
+const updateRows = mountRows($("mountList"), id => {
+  gestures.finish();
+  selected = id;
+  render();
+});
+const inspector = installInspector(() => gestures.finish(), () => { if (project) draw(); });
+installFind(inspector.reveal);
 function newDocument(p:Project,unsaved:boolean):DesignDocument {
  const owner=new DocumentSession();owner.load(unsaved);
  return {id:crypto.randomUUID(),project:p,dirty:owner.dirty,history:new History(p),session:owner,revisions:[owner.revision],selected:'',zoom:1,tool:'weapons',autoAttempted:false};
@@ -173,6 +186,7 @@ function drawDropped(){
  });
 }
 function activateDocument(index:number){
+ inspector.center();
  const d=droppedDesigns[index];activeDrop=index;project=d.project;history=d.history;session=d.session;historyRevisions=d.revisions;selected=d.selected;zoom=d.zoom;dirty=session.dirty;set('editTool',d.tool);placing=false;geometry?.reset();render();drawDropped();
 }
 function openDropped(index:number){if(index===activeDrop)return;gestures.finish();rememberDrop();activateDocument(index);scheduleRecovery();void autoOutline();}
@@ -350,8 +364,6 @@ function draw() {
 
   if (!project) return;
 
-  svg.replaceChildren();
-
   const h = project.hull;
 
   const margin = 38;
@@ -360,11 +372,15 @@ function draw() {
 
     ht = (h.height + margin * 2) / zoom;
 
+  const box = inspector.right
+    ? anchoredBox(svg.clientWidth, svg.clientHeight, w, ht, inspector.right)
+    : {w, h:ht, shift:0};
+  svg.replaceChildren();
   svg.setAttribute(
 
     "viewBox",
 
-    `${h.width / 2 - w / 2} ${h.height / 2 - ht / 2} ${w} ${ht}`,
+    `${h.width / 2 + box.shift - box.w / 2} ${h.height / 2 - box.h / 2} ${box.w} ${box.h}`,
 
   );
 
@@ -631,34 +647,7 @@ function render() {
 
     `${h.width.toFixed(0)} × ${h.height.toFixed(0)} units`;
 
-  $("mountList").replaceChildren();
-
-  for (const s of h.weaponSlots) {
-
-    const b = document.createElement("button");
-
-    b.textContent = s.id;
-
-    b.className = s.id === selected ? "active" : "";
-    b.type="button";b.dataset.mountId=s.id;b.setAttribute("aria-pressed",String(s.id===selected));
-
-    const small = document.createElement("small");
-
-    small.textContent = `${s.size} · ${s.type}`;
-
-    b.append(small);
-
-    b.onclick = () => {
-
-      selected = s.id;
-
-      render();
-
-    };
-
-    $("mountList").append(b);
-
-  }
+  updateRows(h.weaponSlots,selected);
 
   studioUI.refresh(project,selected,session.dirty);
   const s = current();
@@ -696,6 +685,7 @@ function render() {
   geometry?.render();
 
   const checks = validate(project);
+  inspector.update(checks);
 
   $("checks").replaceChildren();
 
@@ -1303,6 +1293,7 @@ on("zoomOut", () => {
 });
 
 on("fit", () => {
+  inspector.center();
 
   zoom = 1;scheduleRecovery();
 
@@ -1599,7 +1590,8 @@ void restoreWorkspace();
 
 new ResizeObserver(() => {
 
-  if (project) drawReferences(project);
+  if (project && inspector.right) draw();
+  else if (project) drawReferences(project);
 
 }).observe($("viewport"));
 

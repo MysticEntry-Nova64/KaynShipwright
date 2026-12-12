@@ -1,0 +1,77 @@
+/* Side panels use surface tokens. The drawing and its guide colors stay on dark ink. */
+body{--paper:#13202c;--field:#0c1621;--ink:#eef5ff;--muted:#bccee0;--line:#607d94;--tint:#203e51;--accent:#77e4d4;--ring:#ffce72;--radius:6px;--rail:222px;--props:274px;--action:#77e4d4;--on:#092627}
+.studio-header{background:#0d1620;padding:7px 14px;min-height:54px}
+.studio-header h1{font-size:18px;line-height:1.05}
+.studio-header .eyebrow{color:var(--action);font-weight:600;letter-spacing:2px}
+.studio-header nav{gap:6px}
+.studio-header h1 small{color:#bed1dc;margin-left:4px}
+.brandGroup{display:flex;align-items:center;gap:18px;flex:none}
+.studio-header #findAction{display:inline-flex;align-items:center;gap:9px;padding:6px 12px;background:#172b3b;border-color:#587986;color:var(--ink)}
+#findAction svg{color:var(--action)}
+.studio-header #findAction:hover{background:#244759;border-color:var(--action)}
+.studio-header button,.studio-header select,.file-menu summary,.toolbar button,footer button{border-color:#677f91;border-radius:var(--radius)}
+.studio-header #reviewExport,dialog button.primary{background:var(--action);color:var(--on);border-color:var(--action)}
+.studio-header #reviewExport:hover,dialog button.primary:hover{filter:brightness(1.12)}
+#droppedPanel{padding:5px 14px;gap:5px 12px;background:#182634}
+#droppedPanel>strong{display:none}
+#droppedDesigns{flex:1 1 175px;min-width:145px;order:-1}
+#droppedDesigns button{padding:2px 9px;border-radius:var(--radius);min-height:30px}
+#droppedDesigns button.active{border-color:var(--action);background:#253e4b}
+#droppedDesigns img{height:22px}
+.toolbar{padding:5px 10px;min-height:41px;background:#111b26}
+footer{padding:4px 10px;min-height:34px}
+#status,#dimensions,#workspaceState,#projectFileState{font-size:12px!important}
+body[data-layout=studio]:is(:has(#droppedPanel),body) main{grid-template-columns:var(--rail) minmax(300px,1fr) var(--props)}
+body[data-layout=focus]:is(:has(#droppedPanel),body) main{grid-template-columns:minmax(300px,1fr) var(--props)}
+aside:is(.inspector,.object-sidebar){background:var(--paper);color:var(--ink);padding:14px;scrollbar-color:var(--line) var(--paper)}
+aside :is(label,.hint,small,summary),.inspector :is(label,.hint),.object-sidebar summary,.object-sidebar .tool-help summary,#empty,#mountList small{color:var(--muted)}
+aside h2,#selectionSummary,#checks{color:var(--accent)}
+aside h2{font-size:12px;letter-spacing:1.4px}
+aside :is(input,select,button),#mountList button{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}
+aside input::placeholder{color:var(--muted)}
+aside button:hover,#mountList button:hover,#mountList button.active{background:var(--tint);border-color:var(--accent)}
+#mountList button{min-height:30px;padding:5px 7px;overflow-wrap:anywhere;scroll-margin:4px}
+#mountList button.active{box-shadow:inset 3px 0 var(--accent);font-weight:700}
+#mountList button[hidden]{display:none}
+#mountList{padding:3px;max-height:clamp(150px,30vh,360px)}
+#count{background:var(--tint);color:var(--ink);flex:none!important}
+body aside input:not([type=checkbox]){background:var(--field);color:var(--ink);border-color:var(--line)}
+body aside #mountList small{color:var(--muted)}
+body aside :is(input,select,button):focus-visible{outline:2px solid var(--ring)}
+aside .danger,aside .error,aside #checks.error{color:#ffaaa7}
+.object-sidebar>details,.object-sidebar #objectBrowser,.inspector #weaponInspector,.inspector #geometryInspector{border-color:var(--line)}
+.object-sidebar>details{margin-top:12px;padding-top:10px}
+.object-sidebar summary,.inspector label,.object-sidebar label{font-size:13px}
+#viewport{background-color:#0a111c;background-image:linear-gradient(#182432 1px,transparent 1px),linear-gradient(90deg,#182432 1px,transparent 1px)}
+body dialog[id],#geometryMenu,.file-menu-items{background:#152331;color:#e3edf6;border:1px solid #72879b;border-radius:calc(var(--radius) + 4px);box-shadow:0 12px 48px #0006}
+body dialog h2,body dialog .eyebrow{color:var(--action)}
+body dialog::backdrop{background:#040c16a8}
+#actionDialog{width:min(490px,90vw);padding:21px;max-height:88vh}
+#actionTitle{margin:0}
+#actionCount{font-size:12px;color:#b9ccdc}
+#actions{display:grid;gap:4px;padding:4px}
+#actions button{text-align:left;padding:8px 12px}
+#actions button:first-child{border-color:var(--action)}
+body :focus-visible{outline:2px solid #ffce72;outline-offset:2px}
+body aside :focus-visible{outline-color:var(--ring)}
+@media(max-width:1220px){.studio-header{gap:6px;padding:6px 9px}.studio-header nav,.brandGroup{gap:4px}.studio-header button,.file-menu summary{padding:6px 7px}.brandGroup{gap:12px}.layout-picker select{width:112px}body[data-style]{--props:270px;--rail:216px}}
+@media(forced-colors:active){body :focus-visible,body aside :focus-visible{outline:3px solid Highlight}#mountList button.active,#droppedDesigns button.active{border:3px double Highlight}}
+/* The disclosure lives outside the panel so closing it retains keyboard focus. */
+#inspectorToggle{display:none}
+body[data-layout=focus] #inspectorToggle{
+  display:flex;align-items:center;gap:6px;position:absolute;top:14px;right:0;
+  padding:7px 9px;min-width:34px;min-height:40px;background:var(--paper);
+  color:var(--action);border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px
+}
+#inspectorToggle:hover{background:var(--tint);border-color:var(--action)}
+#inspectorToggle:focus-visible,#inspector:focus-visible{outline-offset:-3px}
+#inspectorToggle::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#inspectorToggle[aria-expanded=false]::after{transform:rotate(225deg);margin-left:4px}
+#inspectorToggle[aria-expanded=true] span{display:none}
+#inspectorToggle span{padding:3px 7px;border-radius:20px;font:bold 13px/1.3 system-ui;border:1px solid currentColor}
+#errorCount{background:#b12542;color:white}
+#errorCount::before{content:"✕ ";font-weight:bold}
+#warningCount{background:#ffcf61;color:#302000}
+#warningCount::before{content:"⚠ "}
+body[data-layout=focus]:has(#inspector[hidden]) main{grid-template-columns:minmax(0,1fr)}
+#inspector[hidden],#inspectorToggle [hidden]{display:none}

@@ -20,6 +20,7 @@ const stockImages = new Set([
   'native/assets.cjs','native/file-io.cjs','native/import-ipc.cjs','native/location-service.cjs','native/ship-format.cjs','native/ship-library.cjs','native/ship-source.cjs','native/workspace-service.cjs',
   'assets/class-references.json','assets/hammerhead-reference.json','assets/verdant.png','assets/verdant.ship','assets/ui/select-folder-guide.png','assets/ui/CREDITS.txt','docs/mascot-provenance.md',
   'assets/ui/state-artwork-2026-11-22/manifest.json','assets/ui/state-artwork-2026-11-22/wink-144.png','assets/ui/state-artwork-2026-11-22/salute-goodbye-smile-v4-160.png','assets/ui/state-artwork-2026-11-22/salute-goodbye-smile-v4-110.png'];
+ files.push('harbor.css');
  const source=[];
  for(const name of files){
   const bytes=await fs.readFile(path.join(root,name)),dest=path.join(stage,name);

@@ -149,7 +149,11 @@ export function installGeometry(host: Host) {
           ],
           col,
         );
-        label(q, `E${i + 1} · ${round(e.width)}w · ${round(e.angle)}°`, col);
+        if (mode()==="engines") {
+          const chosen=selection?.kind==="engine" && selection.index===i;
+          if (chosen || selection?.kind!=="engine")
+            label(q, chosen ? `E${i + 1} · ${round(e.width)}w · ${round(e.angle)}°` : `E${i+1}`, col);
+        }
         if (mode() === "engines") {
           handle(q, "engine", i, `Engine ${i + 1}: drag position`, col, "rect");
           if (selection?.kind === "engine" && selection.index === i) {
@@ -650,7 +654,7 @@ export function installGeometry(host: Host) {
   menu.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       menu.hidden = true;
-      input("editTool").focus();
+      input(document.body.dataset.layout==="focus"?"focusTool":"editTool").focus();
     }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();

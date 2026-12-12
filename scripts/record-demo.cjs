@@ -1,3 +1,4 @@
+const version=require('../package.json').version;
 const {_electron}=require('playwright');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 (async()=>{
@@ -13,7 +14,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
   page=await app.firstWindow();page.setDefaultTimeout(12000);await page.waitForFunction(()=>document.getElementById('count')?.textContent==='23');
   if(await page.locator('#locationDialog').isVisible())await page.locator('#locationLater').click();
   await page.setViewportSize({width:1440,height:960});await page.locator('#canvas image').first().evaluate(img=>new Promise((resolve,reject)=>{const i=new Image();i.onload=resolve;i.onerror=reject;i.src=img.getAttribute('href');}));
-  await shot(30,'Shipwright 2.0.0 · A clearer place to build','Studio puts tools, your canvas and selected properties in one workspace.');
+  await shot(30,'Shipwright '+version+' · A clearer place to build','Studio puts tools, your canvas and selected properties in one workspace.');
   await page.locator('#mountSearch').fill('ME01');await shot(24,'Find the mount you want','Search by ID, weapon category or mount size.');
   await page.locator('#mountList button:visible').click();await page.locator('#mountSearch').fill('');
   await shot(24,'Inspect the selection','Exact coordinates, direction and arc stay beside the canvas.');
@@ -31,14 +32,14 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
   await app.evaluate(({dialog},folder)=>{dialog.showSaveDialog=async(_w,o)=>({canceled:false,filePath:pathJoin(folder,o.defaultPath)});function pathJoin(a,b){return a+'/'+b;}dialog.showOpenDialog=async()=>({canceled:false,filePaths:[folder]});},exports);
   await page.locator('#save').click();await page.locator('#status').filter({hasText:'Project saved'}).waitFor();await shot(24,'Save a project copy','Editable projects embed their sprite. Recovery and project files are separate.');
   await page.locator('#reviewExport').click();await shot(36,'Review before exporting','Choose the current design or all open designs, and check the output format.');
-  await page.locator('#exportReviewContinue').click();await page.locator('#packageName').fill('Studio Demo');await page.locator('#packageVersion').fill('2.0.0');await shot(24,'Name the design pack','Package name and version belong to your export.');
+  await page.locator('#exportReviewContinue').click();await page.locator('#packageName').fill('Studio Demo');await page.locator('#packageVersion').fill(version);await shot(24,'Name the design pack','Package name and version belong to your export.');
   await page.locator('#packageConfirm').click();await page.locator('#status').filter({hasText:'Design package exported:'}).waitFor();
   const folder=(await page.locator('#status').textContent()).slice('Design package exported: '.length),manifest=JSON.parse(await fs.readFile(path.join(folder,'manifest.json'),'utf8'));
-  assert.equal(manifest.toolVersion,'2.0.0');for(const item of manifest.files)assert.equal(crypto.createHash('sha256').update(await fs.readFile(path.join(folder,item.path))).digest('hex'),item.sha256);
+  assert.equal(manifest.toolVersion,version);for(const item of manifest.files)assert.equal(crypto.createHash('sha256').update(await fs.readFile(path.join(folder,item.path))).digest('hex'),item.sha256);
   await shot(30,'Export an inspectable design pack','Projects, layouts, sprites, previews and a SHA-256 manifest.');
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());await page.locator('#closeDialog').waitFor();await page.locator('.close-intro img').evaluate(img=>img.decode());await shot(42,'Until next launch','Keep editing, close with recovery, or explicitly clear the workspace.');
-  await page.locator('#closeKeepEditing').click();await shot(24,'Your workspace, ready for the next edit','Studio by default · Canvas focus when you want it · Shipwright 2.0.0');
-  const frames=segments.reduce((n,s)=>n+s.frames,0);await fs.writeFile(path.join(dir,'manifest.json'),JSON.stringify({version:'2.0.0',fps:15,frames,seconds:frames/15,segments,exportManifestChecked:true,actualPackagedApp:!!process.env.SHIPWRIGHT_EXECUTABLE},null,2));
+  await page.locator('#closeKeepEditing').click();await shot(24,'Your workspace, ready for the next edit','Studio by default · Canvas focus when you want it · Shipwright '+version);
+  const frames=segments.reduce((n,s)=>n+s.frames,0);await fs.writeFile(path.join(dir,'manifest.json'),JSON.stringify({version:version,fps:15,frames,seconds:frames/15,segments,exportManifestChecked:true,actualPackagedApp:!!process.env.SHIPWRIGHT_EXECUTABLE},null,2));
   console.log(JSON.stringify({captures:number,frames,seconds:frames/15}));
  }catch(error){if(page)await page.screenshot({path:path.join(dir,'capture-failure.png')}).catch(()=>{});throw error;}
  finally{await app?.evaluate(({app})=>app.exit(0)).catch(()=>{});await app?.close().catch(()=>{});}
