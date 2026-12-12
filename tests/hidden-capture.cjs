@@ -3,7 +3,7 @@ const electron=require('playwright')._electron
 const launch=electron.launch.bind(electron)
 electron.launch=async options=>{
  if(!options.env.SHIPWRIGHT_USER_DATA||options.env.SHIPWRIGHT_TEST_HIDDEN!=='1')throw Error('Missing isolated profile')
- options.args=['--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding',...options.args]
+ options.args=['--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding',...(options.args ?? [])]
  const app=await launch(options),page=await app.firstWindow()
  await app.evaluate(({BrowserWindow})=>{
   const w=BrowserWindow.getAllWindows()[0]
