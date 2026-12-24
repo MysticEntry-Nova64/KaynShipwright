@@ -1,0 +1,36 @@
+/* One visual inset per action. The button retains the entire hit area. */
+.inset-actions .file-menu-items { --rim:color-mix(in srgb,var(--line) 75%,var(--field)); }
+.inset-actions .package-actions { display:grid; gap:4px; }
+.inset-actions .file-menu-items button {
+  position:relative;
+  isolation:isolate;
+}
+.inset-actions .file-menu-items button::before {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  inset:1px 3px;
+  border-radius:var(--radius);
+  background:var(--field);
+  border:1px solid var(--rim);
+  box-shadow:inset 0 2px 3px #0002;
+}
+.inset-actions .ship-flow-icon {color:var(--accent)}
+.inset-actions .file-menu-items button:is(:hover,:focus-visible):enabled {
+  background:transparent;
+  color:var(--ink);
+}
+.inset-actions .file-menu-items button:is(:hover,:focus-visible):enabled::before {
+  background:var(--hover);
+  border-color:var(--accent);
+}
+.inset-actions .file-menu-items button:active:enabled::before {
+  background:color-mix(in srgb,var(--hover) 80%,var(--accent));
+  box-shadow:inset 0 2px 4px #0005;
+}
+.inset-actions .file-menu-items button:focus-visible {outline:2px solid var(--focus)!important;outline-offset:-2px!important}
+.inset-actions .file-menu-items button:disabled {opacity:.55}
+@media (forced-colors:active) {
+  .inset-actions .file-menu-items button::before {border:1px solid ButtonText}
+}

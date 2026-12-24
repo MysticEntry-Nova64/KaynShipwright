@@ -1,0 +1,518 @@
+dialog.explorer {
+  box-sizing: border-box;
+  width: min(820px, 96vw);
+  max-width: 96vw;
+  max-height: 94vh;
+  overflow: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  padding: 18px;
+  box-shadow: 0 18px 64px #0006;
+}
+.explorer::backdrop {
+  background: #05091499;
+}
+.explorer header,
+.explorer footer,
+.explorer .trail,
+.explorer label,
+.explorer #newFolder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.explorer h2 {
+  color: var(--text);
+  font-size: 19px;
+  margin: 4px 0;
+}
+.explorer small {
+  color: var(--primary);
+  letter-spacing: 1.5px;
+  font-weight: 650;
+  font-size: 10px;
+}
+.explorer .trail {
+  margin: 12px 0;
+}
+.explorer #path {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  color: var(--subtle);
+  unicode-bidi: isolate;
+}
+.explorer .library {
+  display: flex;
+  gap: 12px;
+  height: clamp(158px, 42vh, 410px);
+  margin: 10px 0;
+}
+.explorer .locations,
+.explorer aside,
+.explorer .contents {
+  background: var(--input);
+  border-radius: 7px;
+  overflow: auto;
+  padding: 10px;
+}
+.explorer .locations {
+  width: 128px;
+}
+.explorer aside {
+  width: 165px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.explorer aside img {
+  display: block;
+  max-height: 150px;
+  max-width: 100%;
+  margin: 12px auto;
+  object-fit: contain;
+}
+.explorer .contents {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.explorer #entries {
+  overflow: auto;
+  flex: 1;
+  padding: 3px;
+}
+.explorer :is(.locations, #entries) button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  margin-top: 3px;
+}
+.explorer :is(.locations, #entries) button:hover,
+.explorer #entries button[aria-pressed='true'] {
+  background: var(--hover);
+  border-color: var(--primary);
+}
+.explorer .directory:before {
+  content: '▸  ';
+  color: var(--primary);
+}
+.explorer .document:before {
+  content: '◇  ';
+  color: var(--primary);
+}
+.explorer #notice {
+  color: var(--primary);
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.explorer #commit {
+  margin-left: auto;
+  background: var(--primary);
+  color: var(--on-primary);
+  min-width: 102px;
+}
+.explorer .decisions {
+  max-height: 45vh;
+  overflow: auto;
+}
+.explorer .decisions label {
+  background: var(--input);
+  padding: 10px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+.explorer select {
+  width: 126px;
+  flex-shrink: 0;
+}
+.explorer input {
+  flex: 1;
+  min-width: 0;
+}
+.explorer #query {
+  flex: none;
+}
+.explorer [hidden] {
+  display: none !important;
+}
+@media (max-width: 740px) {
+  .explorer aside {
+    display: none;
+  }
+  .explorer .locations {
+    width: 98px;
+  }
+}
+@media (max-height: 520px) {
+  dialog.explorer {
+    padding: 9px;
+  }
+  .explorer .library {
+    height: 35vh;
+  }
+  .explorer header small {
+    display: none;
+  }
+  .explorer .trail {
+    margin: 4px 0;
+  }
+}
+
+.explorer .locations {
+  display: block;
+  flex-shrink: 0;
+  overflow-x: hidden;
+}
+.explorer .locations button {
+  text-align: left;
+  padding-inline: 7px;
+}
+.explorer #entries button[aria-pressed='true'] {
+  background: var(--hover) !important;
+  color: var(--text) !important;
+  box-shadow: inset 3px 0 var(--primary);
+}
+.explorer header,
+.explorer footer {
+  min-height: 0;
+  height: auto;
+  padding: 6px;
+  background: transparent;
+}
+.explorer #notice {
+  max-height: 5em;
+  overflow: auto;
+}
+
+@container (max-width: 470px) {
+  .toolbar > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  .toolbar #canvasLayers {
+    gap: 2px;
+    margin: 0;
+  }
+  .toolbar #canvasLayers button,
+  .toolbar :is(#zoomIn, #zoomOut, #fit) {
+    padding-inline: 4px;
+    min-width: 24px;
+  }
+  .toolbar #zoomLabel {
+    padding: 0 2px;
+    letter-spacing: 0;
+  }
+}
+.explorer .locations button,
+.explorer #entries button {
+  min-height: 28px;
+}
+.explorer #view {
+  margin-top: 14px;
+}
+.explorer .locations {
+  min-width: 110px;
+}
+.explorer .trail button {
+  flex-shrink: 0;
+}
+.explorer #entries button.chosen {
+  color: var(--text) !important;
+  background: var(--hover) !important;
+  box-shadow: inset 3px 0 var(--primary);
+}
+.explorer header h2 {
+  overflow-wrap: anywhere;
+}
+
+.explorer #path {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  min-width: 0;
+}
+.explorer #path button {
+  background: transparent;
+  color: var(--text);
+  border-color: transparent;
+  padding: 2px 6px;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.explorer #path button:last-child {
+  color: var(--primary);
+  font-weight: 600;
+  max-width: 75%;
+}
+.explorer #path button:hover {
+  background: var(--hover);
+}
+.explorer #address {
+  flex: 1;
+  min-width: 0;
+}
+.explorer #path button:not(:last-child)::after {
+  content: '  ›';
+  color: var(--subtle);
+}
+.explorer #editPath {
+  font-size: 15px;
+}
+
+.explorer #favorite {
+  font-size: 17px;
+  color: var(--primary);
+}
+.explorer .locations {
+  width: 156px;
+}
+.explorer #bookmarks:not(:empty) {
+  border-bottom: 1px solid var(--edge);
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+}
+.explorer #bookmarks summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--primary);
+  padding: 5px 0;
+}
+.explorer #bookmarks details div {
+  display: flex;
+}
+.explorer #bookmarks button + button {
+  flex: none;
+  width: 24px;
+}
+.explorer #bookmarks button {
+  min-width: 0;
+}
+.explorer #clearRecent {
+  color: var(--subtle);
+  font-size: 11px;
+}
+
+.explorer aside img:not([hidden]) {
+  background: repeating-conic-gradient(#8882 0 25%, #8884 0 50%) 0 0/14px 14px;
+  min-width: 80%;
+  height: 150px;
+  border-radius: 6px;
+}
+
+.explorer #bookmarks button + button {
+  padding: 0;
+  text-align: center;
+}
+.explorer .fileSearch {
+  display: flex;
+  gap: 7px;
+}
+.explorer .fileSearch input {
+  min-width: 0;
+  flex: 1;
+}
+.explorer .fileSearch select {
+  width: auto;
+}
+.explorer #entries button span {
+  float: right;
+  color: var(--primary);
+  font-size: 11px;
+  margin-left: 5px;
+}
+.explorer #entries[data-mode='gallery'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(126px, 100%), 1fr));
+  gap: 5px;
+  align-content: start;
+}
+.explorer #entries[data-mode='gallery'] button {
+  background: var(--surface);
+  text-align: center;
+  min-height: 84px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  padding: 6px;
+  font-size: 12px;
+}
+.explorer #entries[data-mode='gallery'] button:is(:hover, .chosen) {
+  background: var(--hover);
+  border-color: var(--primary);
+}
+.explorer #entries :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: 72px;
+  object-fit: contain;
+  margin: 3px auto;
+}
+.explorer #entries button:has(img, canvas):before {
+  content: none;
+}
+.explorer aside img:not([hidden]) {
+  height: 122px;
+}
+.explorer aside p {
+  margin: 4px 0;
+}
+
+.explorer .fileSearch #query {
+  flex: 1 1 0;
+  width: 0;
+}
+.explorer .fileSearch #displayMode {
+  flex: none;
+  width: 102px;
+  min-width: 0;
+}
+.explorer #entries[data-mode='gallery'] button {
+  height: auto;
+  max-height: none;
+  min-width: 0;
+}
+.explorer #entries[data-mode='gallery'] :is(img, canvas) {
+  height: 60px;
+}
+.explorer #entries[data-mode='gallery'] button.document {
+  min-height: 132px;
+  height: max-content !important;
+  max-height: none !important;
+}
+
+.explorer #entries[data-mode='gallery'] button.document {
+  min-height: 124px;
+}
+.explorer #entries[data-mode='gallery'] small {
+  display: block;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.explorer #entries[data-mode='gallery'] button.document:not(:has(img, canvas))::before {
+  display: block;
+  height: 60px;
+  line-height: 60px;
+  font-size: 22px;
+}
+
+.restoreCard {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  width: min(410px, 88vw);
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.restoreCard::backdrop {
+  background: #070910bb;
+}
+.restoreCard img {
+  float: right;
+  max-height: 92px;
+  max-width: 90px;
+  margin: 4px 8px;
+}
+.restoreCard p {
+  white-space: pre-line;
+  line-height: 1.55;
+}
+.restoreCard footer {
+  clear: both;
+  border-top: 1px solid var(--edge);
+}
+
+.explorer .contents {
+  container-type: inline-size;
+}
+.explorer .fileSearch #sortFiles {
+  flex: none;
+  width: 132px;
+}
+@container (max-width: 387px) {
+  .explorer .fileSearch {
+    flex-wrap: wrap;
+  }
+  .explorer .fileSearch #query {
+    flex-basis: 100%;
+  }
+  .explorer .fileSearch #sortFiles {
+    flex: 1 1 132px;
+  }
+}
+.explorer #entries[data-mode='details'] button.document {
+  height: auto;
+  min-height: 50px;
+}
+.explorer time {
+  display: block;
+  color: var(--subtle);
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.explorer #entries .directory:before {
+  display: inline-block;
+  content: '';
+  width: 14px;
+  height: 10px;
+  background: var(--primary);
+  clip-path: polygon(0 0, 40% 0, 55% 22%, 100% 22%, 100% 100%, 0 100%);
+  margin-right: 7px;
+}
+.explorer #entries button[data-kind='assembly']:not(:has(img, canvas)):before {
+  content: '◈  ';
+}
+.explorer #entries button[data-kind='project']:not(:has(img, canvas)):before {
+  content: '△  ';
+}
+.explorer #entries button.document:not(:has(img, canvas)):before {
+  margin-right: 4px;
+}
+
+#canvas.panning,
+#canvas.panning * {
+  cursor: grabbing !important;
+}
+
+.restoreCard table {
+  clear: both;
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 8px;
+}
+.restoreCard th,
+.restoreCard td {
+  padding: 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.restoreCard th:first-child {
+  width: 26%;
+}
+.restoreCard thead {
+  color: var(--accent);
+}
+.restoreCard img {
+  max-height: 46px;
+}

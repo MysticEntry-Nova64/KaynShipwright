@@ -1,0 +1,24 @@
+#gbInspect{color:var(--ui-primary,#a1e9dd)}
+#gbInspect[aria-pressed=true]{background:var(--ui-primary,#98e3d6);color:var(--ui-on-primary,#10242a)}
+#gameData .icPair,#gameData .icGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gameData .icCard,#gameData .icMap{background:var(--ui-input,#0b1521);border:1px solid var(--ui-edge,#2d4256);border-radius:7px;min-width:0;display:flex;align-items:center;gap:12px;padding:12px}
+#gameData .icCard img{width:37%;height:104px;object-fit:contain;image-rendering:pixelated}
+#gameData .icCard h2{font-size:17px}
+#gameData .icMap{background:radial-gradient(var(--ui-card,#172b3b),var(--ui-input,#0b1521));padding:0;align-self:start}
+#gameData .icMap canvas{width:100%;height:auto}
+#gameData .icGrid>div+div{padding:10px 6px}
+#gameData .icGrid h3{margin:18px 0 10px;padding:9px 10px;background:var(--ui-surface,#10202a);border-radius:5px;font-size:13px;letter-spacing:0}
+#gameData .icGrid p,#gameData .icEdge{font-size:13px;line-height:1.55}
+#gameData .icEdge{color:var(--ui-warn,#ffd191)}
+#gameData .icGrid h3.icBlock{color:var(--ui-danger,#ffb19b);background:var(--ui-danger-bg,#38282c)}
+#gameData .icRow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;color:var(--ui-subtle,#b9cedd);font-size:12px}
+#gameData .icRow label{display:flex;align-items:center;gap:6px;margin:0}
+#gameData .icRow input{width:16px;height:16px;accent-color:var(--ui-primary,#92e1d7)}
+#gameData .icTable{border-collapse:collapse;table-layout:fixed;width:100%;font-size:13px}
+#gameData .icTable th,#gameData .icTable td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--ui-edge,#324759);vertical-align:top;overflow-wrap:anywhere}
+#gameData .icTable thead th{background:var(--ui-surface,#0c1823);position:sticky;top:0;color:var(--ui-text,#d0dfec)}
+#gameData .icTable tbody th{font-weight:550}
+#gameData .icTable .icGroup{font-size:11px;text-transform:uppercase;letter-spacing:1px;background:var(--ui-hover,#223344);color:var(--ui-primary,#a6e9df)}
+#gameData .icTable td{color:var(--ui-subtle,#bbcad8)}
+#gameData .icChanged td:last-child{color:var(--ui-primary,#9eebdd);font-weight:600}
+@media(max-width:850px){#gameData .icCard{flex-direction:column;align-items:start}#gameData .icCard img{height:74px;width:100%}#gameData .icGrid{grid-template-columns:1fr}#gameData .icMap{max-width:230px}}

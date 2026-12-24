@@ -1,0 +1,928 @@
+{
+  "hulls": {
+    "FRIGATE": {
+      "name": "Wolf",
+      "values": {
+        "fleet pts": 5,
+        "hitpoints": 1500,
+        "armor rating": 150,
+        "max flux": 2250,
+        "flux dissipation": 150,
+        "ordnance points": 55,
+        "max speed": 150,
+        "acceleration": 130,
+        "deceleration": 100,
+        "max turn rate": 60,
+        "turn acceleration": 120,
+        "mass": 200,
+        "min crew": 15,
+        "max crew": 30,
+        "cargo": 50,
+        "fuel": 20,
+        "fuel/ly": 1,
+        "max burn": 10,
+        "base value": 12000,
+        "cr %/day": 10,
+        "CR to deploy": 20,
+        "peak CR sec": 180,
+        "CR loss/sec": 0.25,
+        "supplies/rec": 5,
+        "supplies/mo": 5,
+        "shield efficiency": 0.7,
+        "shield upkeep": 0.4
+      },
+      "radius": 70,
+      "arc": 150
+    },
+    "DESTROYER": {
+      "name": "Hammerhead",
+      "values": {
+        "fleet pts": 10,
+        "hitpoints": 5000,
+        "armor rating": 500,
+        "max flux": 5000,
+        "flux dissipation": 250,
+        "ordnance points": 95,
+        "max speed": 90,
+        "acceleration": 60,
+        "deceleration": 40,
+        "max turn rate": 30,
+        "turn acceleration": 60,
+        "mass": 400,
+        "min crew": 50,
+        "max crew": 100,
+        "cargo": 100,
+        "fuel": 60,
+        "fuel/ly": 2,
+        "max burn": 9,
+        "base value": 40000,
+        "cr %/day": 5,
+        "CR to deploy": 12,
+        "peak CR sec": 360,
+        "CR loss/sec": 0.25,
+        "supplies/rec": 10,
+        "supplies/mo": 10,
+        "shield efficiency": 0.8,
+        "shield upkeep": 0.4
+      },
+      "radius": 120,
+      "arc": 300
+    },
+    "CRUISER": {
+      "name": "Eagle",
+      "values": {
+        "fleet pts": 14,
+        "hitpoints": 8000,
+        "armor rating": 1000,
+        "max flux": 11000,
+        "flux dissipation": 700,
+        "ordnance points": 155,
+        "max speed": 60,
+        "acceleration": 40,
+        "deceleration": 30,
+        "max turn rate": 15,
+        "turn acceleration": 20,
+        "mass": 1200,
+        "min crew": 150,
+        "max crew": 250,
+        "cargo": 150,
+        "fuel": 100,
+        "fuel/ly": 3,
+        "max burn": 8,
+        "base value": 100000,
+        "cr %/day": 3,
+        "CR to deploy": 12,
+        "peak CR sec": 480,
+        "CR loss/sec": 0.25,
+        "supplies/rec": 20,
+        "supplies/mo": 20,
+        "shield efficiency": 0.8,
+        "shield upkeep": 0.4
+      },
+      "radius": 155,
+      "arc": 270
+    },
+    "CAPITAL_SHIP": {
+      "name": "Onslaught",
+      "values": {
+        "fleet pts": 28,
+        "hitpoints": 20000,
+        "armor rating": 1750,
+        "max flux": 17000,
+        "flux dissipation": 600,
+        "ordnance points": 340,
+        "max speed": 25,
+        "acceleration": 10,
+        "deceleration": 10,
+        "max turn rate": 4,
+        "turn acceleration": 4,
+        "mass": 3500,
+        "min crew": 750,
+        "max crew": 1500,
+        "cargo": 300,
+        "fuel": 400,
+        "fuel/ly": 15,
+        "max burn": 7,
+        "base value": 350000,
+        "cr %/day": 3,
+        "CR to deploy": 12,
+        "peak CR sec": 720,
+        "CR loss/sec": 0.25,
+        "supplies/rec": 40,
+        "supplies/mo": 40,
+        "shield efficiency": 1,
+        "shield upkeep": 0.4
+      },
+      "radius": 240,
+      "arc": 180
+    }
+  },
+  "costs": {
+    "advancedshieldemitter": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "adaptive_coils": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "advancedoptics": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "turretgyros": [
+      2,
+      4,
+      6,
+      10
+    ],
+    "armoredweapons": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "assault_package": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "autorepair": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "auxiliarythrusters": [
+      4,
+      8,
+      12,
+      20
+    ],
+    "ballistic_rangefinder": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "blast_doors": [
+      4,
+      8,
+      12,
+      20
+    ],
+    "converted_hangar": [
+      0,
+      10,
+      10,
+      10
+    ],
+    "converted_fighterbay": [
+      2,
+      4,
+      6,
+      10
+    ],
+    "dedicated_targeting_core": [
+      0,
+      0,
+      15,
+      25
+    ],
+    "defensive_targeting_array": [
+      2,
+      4,
+      6,
+      10
+    ],
+    "eccm": [
+      5,
+      8,
+      15,
+      20
+    ],
+    "ecm": [
+      6,
+      12,
+      18,
+      24
+    ],
+    "escort_package": [
+      0,
+      7,
+      15,
+      0
+    ],
+    "expanded_deck_crew": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "magazines": [
+      3,
+      5,
+      7,
+      10
+    ],
+    "missleracks": [
+      8,
+      12,
+      20,
+      30
+    ],
+    "extendedshieldemitter": [
+      4,
+      8,
+      12,
+      20
+    ],
+    "fluxcoil": [
+      4,
+      8,
+      12,
+      20
+    ],
+    "fluxdistributor": [
+      4,
+      8,
+      12,
+      20
+    ],
+    "shield_shunt": [
+      3,
+      5,
+      7,
+      10
+    ],
+    "frontshield": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "missile_autoloader": [
+      8,
+      12,
+      20,
+      30
+    ],
+    "hardenedshieldemitter": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "hardened_subsystems": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "heavyarmor": [
+      8,
+      15,
+      20,
+      40
+    ],
+    "high_scatter_amp": [
+      4,
+      8,
+      12,
+      20
+    ],
+    "pointdefenseai": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "targetingunit": [
+      4,
+      8,
+      15,
+      25
+    ],
+    "nav_relay": [
+      10,
+      15,
+      20,
+      25
+    ],
+    "neural_interface": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "neural_integrator": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "frontemitter": [
+      3,
+      5,
+      8,
+      12
+    ],
+    "adaptiveshields": [
+      3,
+      5,
+      8,
+      12
+    ],
+    "operations_center": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "phase_anchor": [
+      10,
+      20,
+      30,
+      50
+    ],
+    "reinforcedhull": [
+      5,
+      10,
+      15,
+      30
+    ],
+    "fluxbreakers": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "safetyoverrides": [
+      15,
+      30,
+      45,
+      70
+    ],
+    "stabilizedshieldemitter": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "unstable_injector": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "additional_berthing": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "augmentedengines": [
+      8,
+      16,
+      24,
+      40
+    ],
+    "auxiliary_fuel_tanks": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "efficiency_overhaul": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "expanded_cargo_holds": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "hiressensors": [
+      4,
+      6,
+      9,
+      15
+    ],
+    "insulatedengine": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "militarized_subsystems": [
+      4,
+      8,
+      12,
+      20
+    ],
+    "recovery_shuttles": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "solar_shielding": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "surveying_equipment": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "terminator_core": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shared_flux_sink": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "stealth_minefield": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "stealth_minefield_lt": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "bdeck": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "chassis_storage": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shield_always_on": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "missile_reload": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shielded_holds": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "repair_gantry": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "phasefield": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "fluxshunt": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "civgrade": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "high_maintenance": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "low_maintenance": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "manual_systems": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "coherer": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "design_compromises": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "tow_cable": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "drive_field_stabilizer": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ground_support": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "advanced_ground_support": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "delicate": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "hbi": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "vast_hangar": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rugged": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "automated": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "advancedcore": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "supercomputer": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ex_phase_coils": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "high_frequency_attractor": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ablative_armor": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "distributed_fire_control": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "converted_bay": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "andrada_mods": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "vastbulk": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "axialrotation": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "anchorrotation": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "reduced_explosion": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "always_detaches": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "never_detaches": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "no_weapon_flux": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "do_not_fire_through": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shard_spawner": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "do_not_back_off": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "threat_hullmod": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "fragment_swarm": [
+      6,
+      12,
+      18,
+      30
+    ],
+    "secondary_fabricator": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "fragment_coordinator": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "dweller_hullmod": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shrouded_mantle": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "shrouded_thunderhead": [
+      5,
+      10,
+      15,
+      25
+    ],
+    "shrouded_lens": [
+      3,
+      6,
+      9,
+      15
+    ],
+    "fourteenth": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "heg_militarized": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "comp_armor": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "comp_hull": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "degraded_engines": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "degraded_drive_field": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "faulty_grid": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "unstable_coils": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "comp_structure": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "glitched_sensors": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "malfunctioning_comms": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "defective_manufactory": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "damaged_deck": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "fragile_subsystems": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "comp_storage": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "increased_maintenance": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "erratic_injector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "faulty_auto": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "damaged_mounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "degraded_life_support": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "degraded_shields": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "destroyed_mounts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ill_advised": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

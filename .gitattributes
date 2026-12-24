@@ -1,0 +1,16 @@
+* text=auto
+*.png binary
+/LICENSE text eol=lf
+
+# Keep the packaged shell identical in Windows checkouts.
+/*.css text eol=lf
+/index.html text eol=lf
+/main.cjs text eol=lf
+/preload.cjs text eol=lf
+/src/*.ts text eol=lf
+/quality/*.cjs text eol=lf
+
+/tests/**/*.ts text eol=lf
+/tests/**/*.cjs text eol=lf
+/picker-views.js text eol=lf
+/native/ship-format.cjs text eol=lf

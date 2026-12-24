@@ -1,0 +1,38 @@
+/* Standard takes its metrics from the original Harbor styles. */
+:root[data-density=compact] body{
+ --space:8px;--pad:4px;--row:28px;--section:8px;
+}
+:root[data-density=comfortable] body{
+ --space:16px;--pad:9px;--row:38px;--section:17px;
+}
+:root[data-density=compact] body[data-layout]{--rail:210px;--props:256px}
+:root[data-density=comfortable] body[data-layout]{--rail:240px;--props:294px}
+:root:is([data-density=compact],[data-density=comfortable]) body:is([data-layout]) {
+ & aside:is(.inspector,.object-sidebar){padding:var(--space)}
+ & aside :is(select,input:not([type=checkbox],[type=radio]),button),& #mountList button{
+  padding-block:var(--pad);min-height:var(--row);height:auto
+ }
+ & aside.object-sidebar>details{padding-block:var(--section)}
+ & aside.inspector label{margin-block:var(--space)}
+ & .toolbar{padding-block:calc(var(--pad) - 2px);min-height:0}
+ & .toolbar :is(button,select){min-height:var(--row);padding-block:var(--pad)}
+ /* The focused tool selector otherwise inherits a taller ID-specific padding. */
+ & #focusTools select{padding-block:var(--pad)}
+ & .file-menu-items button{min-height:var(--row);padding-block:var(--pad)}
+ & dialog :is(button,select,input:not([type=checkbox],[type=radio],[type=range])){min-height:var(--row)}
+ & dialog .comparisonHeader{padding-block:var(--pad)}
+ & #preferences fieldset{margin-bottom:var(--space)}
+}
+#preferences[open]{display:flex;flex-direction:column;overflow:hidden;max-height:96vh}
+#preferences :is(.prefHead,.prefActions){flex:none;padding-block:9px}
+#preferences .prefBody{overflow:auto;min-height:0;scroll-padding:6px}
+#preferences #scaleNote:empty{display:none}
+#preferences #scaleNote{margin:5px 0;color:var(--text);font-size:12px}
+#preferences .prefBody select{min-width:146px}
+#preferences .prefBody label:not(.skin){gap:6px}
+@media(max-height:700px){
+ #preferences .prefBody fieldset{margin-bottom:8px}
+ #preferences .prefBody label:not(.skin){margin:3px 0}
+}
+
+#preferences #movementHelp{color:var(--text);font-size:12px;line-height:1.45;margin:5px 0 10px}

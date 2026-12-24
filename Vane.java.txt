@@ -1,0 +1,38 @@
+package data.hullmods;
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.*;
+import org.lwjgl.util.vector.Vector2f;
+import java.awt.Color;
+
+public class FX_NAMESPACE extends BaseHullMod {
+ public void advanceInCombat(ShipAPI ship,float amount) {
+  CombatEngineAPI engine=Global.getCombatEngine();
+  if (engine==null || engine.isPaused() || amount<=0 || !ship.isAlive()) return;
+  String key="FX_NAMESPACE";
+  Float next=(Float)ship.getCustomData().get(key);
+  float now=engine.getTotalElapsedTime(false);
+  if(next!=null && next.floatValue()>now)return;
+  ship.setCustomData(key,Float.valueOf(now+0.07f));
+  for (Object item : ship.getChildModulesCopy()) {
+   ShipAPI part=(ShipAPI)item;
+   float hp=part.getHullLevel();
+   if(hp>=0.95f || hp<=0 || !part.isAlive() || !engine.isEntityInPlay(part))continue;
+   Vector2f v=part.getVelocity(), loc=part.getLocation();
+   double dir=Math.toRadians(ship.getFacing());
+   float fx=(float)Math.cos(dir),fy=(float)Math.sin(dir);
+   float side=(loc.x-ship.getLocation().x)*fy-(loc.y-ship.getLocation().y)*fx>0?1f:-1f;
+   float offset=Math.min(24f,part.getCollisionRadius()*0.16f);
+   float spread=(float)(Math.random()*22-11);
+   Vector2f point=new Vector2f(loc.x+fy*offset*side+spread*fx,loc.y-fx*offset*side+spread*fy);
+   if(Math.random()<1.1f-hp)engine.addSmokeParticle(point,new Vector2f(v.x+38*fy*side-38*fx,v.y-38*fx*side-38*fy),20+35*(1-hp),0.64f,1.35f,new Color(145,142,136,166));
+   if(hp<0.78f && Math.random()<0.23)for(int n=0;n<5;n++){
+    float a=(float)(Math.random()*140-70),b=(float)(55+Math.random()*105);
+    engine.addHitParticle(point,new Vector2f(v.x+a*fx+b*fy*side,v.y+a*fy-b*fx*side),6f,1f,0.32f,new Color(255,209,95));
+   }
+   if(hp<0.5f){
+    engine.addSmoothParticle(point,new Vector2f(v),45f,0.88f,0.28f,new Color(255,77,13));
+    engine.addHitParticle(point,new Vector2f(v),12f,0.94f,0.16f,new Color(255,206,93));
+   }
+  }
+ }
+}

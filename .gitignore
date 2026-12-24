@@ -1,0 +1,11 @@
+node_modules/
+release*/
+test-results/
+work/
+app.js
+core-node.cjs
+assets/*-reference.png
+.env
+.env.*
+*.log
+appearance-start.js

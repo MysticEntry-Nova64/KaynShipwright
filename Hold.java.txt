@@ -1,0 +1,155 @@
+package data.hullmods;
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.*;
+import com.fs.starfarer.api.combat.listeners.DamageDealtModifier;
+import org.lwjgl.util.vector.Vector2f;
+import com.fs.starfarer.api.combat.BaseHullMod;
+import com.fs.starfarer.api.combat.StatBonus;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+
+public class Hold_NAMESPACE extends BaseHullMod {
+ private static final String KEY="NAMESPACE_hold";
+ private static int arc(String slot){
+  ARC_MAP
+  return 0;
+ }
+ private static int power(String slot){
+  POWER_MAP
+  return 0;
+ }
+ private static int cargo(String slot){
+  SLOT_MAP
+  return 0;
+ }
+ private static int fuel(String slot){
+  FUEL_MAP
+  return 0;
+ }
+ private static int berths(String slot){
+  BERTH_MAP
+  return 0;
+ }
+ private static int share(String slot){
+  DRIVE_MAP
+  return 0;
+ }
+ private static final String DRIVE=KEY+"_drive";
+ private static void thrust(com.fs.starfarer.api.combat.MutableStat stat,int lost){
+  if(lost<=0)stat.unmodifyMult(DRIVE);
+  else stat.modifyMult(DRIVE,Math.max(20,100-lost)/100f,"Detached propulsion");
+ }
+ private static int capacity(String slot){ CAP_MAP return 0; }
+ private static int guns(String slot){ GUN_MAP return 0; }
+ private static String protects(String slot){ BACK_MAP return null; }
+ private static void apply(com.fs.starfarer.api.combat.MutableStat stat,int loss,String name){
+  if(loss<=0)stat.unmodifyMult(KEY);
+  else stat.modifyMult(KEY,(100-loss)/100f,name);
+ }
+ private static boolean live(ShipAPI ship,String id){
+  for(ShipAPI c:ship.getChildModulesCopy())
+   if(c.isAlive()&&!c.isHulk()&&c.getStationSlot()!=null&&id.equals(c.getStationSlot().getId()))return true;
+  return false;
+ }
+ private static int bank(ShipAPI ship,String slot){
+  BANK_ROWS
+  return 100;
+ }
+ public static class Controller implements DamageDealtModifier {
+  public String modifyDamageDealt(Object src,CombatEntityAPI target,DamageAPI damage,Vector2f point,boolean shield){
+   if(!(src instanceof DamagingProjectileAPI))return null;
+   DamagingProjectileAPI p=(DamagingProjectileAPI)src;
+   WeaponAPI w=p.getWeapon();
+   if(w==null||w.getSlot()==null||p.getSource()==null)return null;
+   int pct=bank(p.getSource(),w.getSlot().getId());
+   if(pct==100)return null;
+   damage.getModifier().modifyMult(KEY,pct*.01f);
+   return KEY;
+  }
+ }
+ public void advanceInCombat(com.fs.starfarer.api.combat.ShipAPI ship,float dt){
+  if(BANK_COUNT>0&&ship.isAlive()){
+   if(!ship.hasListenerOfClass(Controller.class))ship.addListener(new Controller());
+   for(WeaponAPI w:ship.getAllWeapons())
+    if(w.getSlot()!=null&&bank(ship,w.getSlot().getId())==0)w.setForceNoFireOneFrame(true);
+  }
+  if((DRIVE_TOTAL==0 && ARC_TOTAL==0 && POWER_TOTAL==0 && CAP_TOTAL==0 && GUN_TOTAL==0) || !ship.isAlive())return;
+  int degrees=ARC_TOTAL, percent=POWER_TOTAL;
+  int lost=DRIVE_TOTAL,cap=CAP_TOTAL,gun=GUN_TOTAL;
+  java.util.List<com.fs.starfarer.api.combat.ShipAPI> children=ship.getChildModulesCopy();
+  for(com.fs.starfarer.api.combat.ShipAPI part:children){
+   if(part.isAlive() && !part.isHulk() && part.getStationSlot()!=null){
+    String slot=part.getStationSlot().getId();
+    lost-=share(slot);degrees-=arc(slot);percent-=power(slot);cap-=capacity(slot);gun-=guns(slot);
+    String backup=protects(slot);
+    if(backup!=null){
+     boolean live=false;
+     for(com.fs.starfarer.api.combat.ShipAPI c:children)
+      if(c.isAlive()&&!c.isHulk()&&c.getStationSlot()!=null&&backup.equals(c.getStationSlot().getId())){live=true;break;}
+     if(!live){degrees-=arc(backup);percent-=power(backup);cap-=capacity(backup);gun-=guns(backup);}
+    }
+   }
+  }
+  if(CAP_TOTAL>0)apply(ship.getMutableStats().getFluxCapacity(),cap,"Section capacity");
+  if(GUN_TOTAL>0)apply(ship.getMutableStats().getBallisticWeaponDamageMult(),gun,"Ballistic support");
+  if(ARC_TOTAL>0 && ship.getShield()!=null){
+   String k=KEY+"_arc";
+   Float previous=(Float)ship.getCustomData().get(k);
+   float applied=previous==null?0f:previous.floatValue();
+   if(applied!=degrees){
+    float target=Math.max(1f,Math.min(360f,ship.getShield().getArc()+applied-degrees));
+    ship.getShield().setArc(target);
+    ship.setCustomData(k,Float.valueOf(degrees));
+   }
+  }
+  if(POWER_TOTAL>0){
+   com.fs.starfarer.api.combat.MutableStat rate=ship.getMutableStats().getFluxDissipation();
+   if(percent==0)rate.unmodifyMult(KEY);
+   else rate.modifyMult(KEY,(100-percent)/100f,"Detached cooling");
+  }
+  thrust(ship.getMutableStats().getMaxSpeed(),lost);
+  thrust(ship.getMutableStats().getAcceleration(),lost);
+ }
+ // Only adjust our own capacity. Never write the fleet's inventory.
+ private static boolean adjust(StatBonus bonus,int loss,float room,String label){
+  int old=bonus.getFlatBonus(KEY)==null?0:Math.round(-bonus.getFlatBonus(KEY).value);
+  if(loss>old)loss=old+Math.min(loss-old,(int)Math.max(0,Math.floor(room)));
+  if(loss==old)return false;
+  if(loss==0)bonus.unmodifyFlat(KEY);
+  else bonus.modifyFlat(KEY,-loss,label);
+  return true;
+ }
+ public void advanceInCampaign(FleetMemberAPI m,float dt){
+  if(!"NAMESPACE_hull".equals(m.getHullId()) || m.getFleetData()==null)return;
+  CampaignFleetAPI f=m.getFleetData().getFleet();
+  if(f==null)return;
+  int space=0,tanks=0,beds=0,lost=0;
+  if(f==Global.getSector().getPlayerFleet() && !m.isMothballed()){
+   java.util.List slots=m.getVariant().getModuleSlots();
+   for(int i=0;i<slots.size();i++){
+    if(!m.getStatus().isDetached(i+1))continue;
+    String slot=(String)slots.get(i);
+    space+=cargo(slot);
+    tanks+=fuel(slot);
+    beds+=berths(slot);lost+=share(slot);
+   }
+  }
+  boolean changed=adjust(m.getStats().getCargoMod(),space,f.getCargo().getSpaceLeft(),"Detached cargo sections");
+  boolean fuelChanged=adjust(m.getStats().getFuelMod(),tanks,f.getCargo().getMaxFuel()-f.getCargo().getFuel(),"Detached fuel tanks");
+  // RC10 pools crew and marines. Leave overcrowding and casualties to the game.
+  boolean quartersChanged=adjust(m.getStats().getMaxCrewMod(),beds,beds,"Detached crew quarters");
+  com.fs.starfarer.api.combat.MutableStat burn=m.getStats().getMaxBurnLevel();
+  float base=burn.getBaseValue();
+  float reduction=Math.max(0,base-Math.max(1,Math.round(base*Math.max(20,100-lost)/100f)));
+  float prev=burn.getFlatStatMod(DRIVE)==null?0:-burn.getFlatStatMod(DRIVE).value;
+  if(prev!=reduction){
+   if(reduction==0)burn.unmodifyFlat(DRIVE);
+   else burn.modifyFlat(DRIVE,-reduction,"Detached propulsion");
+   f.getFleetData().setSyncNeeded();
+  }
+  if(changed||fuelChanged||quartersChanged){
+   f.getFleetData().setSyncNeeded();
+   f.getFleetData().updateCargoCapacities();
+  }
+ }
+}

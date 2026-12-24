@@ -1,0 +1,83 @@
+#assemblyDialog .as-angle{display:flex;align-items:center;gap:12px}
+#assemblyDialog .as-angle input[type=number]{margin:0 0 8px;flex:1}
+#assembly{width:100%;margin-top:7px}
+#assemblyDialog{padding:0;width:min(1140px,96vw);height:min(820px,94vh);max-width:96vw;max-height:94vh;border:1px solid var(--ui-edge,#43596b);border-radius:12px;background:var(--ui-surface,#111b26);color:var(--ui-text,#e5edf5);box-sizing:border-box;overflow:auto}
+#assemblyDialog[open]{display:grid;grid-template-rows:auto minmax(330px,1fr) auto}
+#assemblyDialog::backdrop{background:#040914b8}
+#assemblyDialog :is(header,footer,.as-row,.as-bar){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#assemblyDialog :is(header,footer){background:var(--ui-surface,#15202e);padding:12px 17px;position:static;height:auto}
+#assemblyDialog header{border-bottom:1px solid var(--ui-edge,#364757)}
+#assemblyDialog small{font-size:10px;letter-spacing:1.6px;color:var(--ui-primary,#90dacc)}
+#assemblyDialog h2{margin:2px 0;font:600 19px "Segoe UI",sans-serif}
+#assemblyDialog header div{margin-right:auto}
+#assemblyDialog .as-work{display:grid;grid-template-columns:minmax(0,1fr) 315px;grid-template-rows:minmax(0,1fr);min-height:0}
+#assemblyDialog .as-stage{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;overflow:hidden;background:var(--ui-input,#0b131f)}
+#assemblyDialog canvas{display:block;width:100%;height:100%;min-height:0;cursor:grab;touch-action:none;position:static}
+#assemblyDialog canvas:active{cursor:grabbing}
+#assemblyDialog aside{display:block;position:static;border-left:1px solid var(--ui-edge,#364757);background:var(--ui-surface,#162130);overflow:auto;padding:16px;width:auto;min-width:0}
+#assemblyDialog label,#assemblyDialog legend{display:block;font:600 13px "Segoe UI",sans-serif;color:var(--ui-text,#e5eff6)}
+#assemblyDialog :is(select,input:not([type=checkbox])){width:100%;display:block;min-width:0;margin:6px 0 10px}
+#assemblyDialog select{height:80px;padding:3px}
+#assemblyDialog #as-backup{height:32px}
+#assemblyDialog option{padding:4px 8px}
+#assemblyDialog option:checked{background:var(--ui-hover,#28615f);color:white}
+#assemblyDialog .as-row{justify-content:space-between;flex-wrap:nowrap}
+#assemblyDialog .as-row label{flex:1;min-width:0}
+#assemblyDialog fieldset{margin:16px 0 10px;border:0;padding:0;min-width:0}
+#assemblyDialog legend{padding:0;margin-bottom:8px;color:var(--ui-primary,#9be0d5)}
+#assemblyDialog .as-line{border-top:1px solid var(--ui-edge,#364757);margin:14px 0}
+#assemblyDialog .as-check{display:flex;align-items:center;gap:6px;margin:9px 0}
+#assemblyDialog input{accent-color:var(--ui-primary,#8ae0d2)}
+#assemblyDialog .as-bar{padding:9px 13px;background:var(--ui-surface,#111b26)}
+#assemblyDialog :is(.as-bar span,footer span){white-space:normal;flex:1;min-width:110px;overflow-wrap:anywhere;font-size:13px}
+#assemblyDialog footer{border-top:1px solid var(--ui-edge,#364757)}
+#assemblyDialog p{white-space:normal;font-size:12px;line-height:1.5;color:var(--ui-subtle,#bacbdb);margin:8px 0}
+#assemblyDialog button{font-size:13px;padding:7px 11px;min-height:31px;width:auto}
+#assemblyDialog #as-export{background:var(--ui-primary,#92dfd2);color:var(--ui-on-primary,#0b2021);font-weight:600}
+#assemblyDialog #as-health{color:var(--ui-primary,#98e6dc);font-size:12px}
+#assemblyDialog :focus-visible{outline:2px solid var(--ui-focus,#ffcc77);outline-offset:2px}
+#assemblyDialog input[hidden]{display:none}
+@media(max-width:720px){#assemblyDialog .as-work{grid-template-columns:1fr;grid-template-rows:300px auto}#assemblyDialog[open]{display:block}}
+@media(forced-colors:active){#assemblyDialog :focus-visible{outline-color:Highlight}}
+#assemblyDialog .as-stage{position:relative}
+#as-function{border-top:1px solid var(--ui-edge,#364757);padding-top:10px;margin-top:12px}
+#as-function summary{cursor:pointer;color:var(--ui-primary,#a6e5dc);font-weight:600;margin-bottom:8px}
+
+#assemblyDialog .as-stage:has(#as-cargoPanel:not([hidden])){grid-template-rows:minmax(0,1fr) auto auto auto}
+#as-cargoPanel:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;padding:8px 14px;background:var(--ui-card,#152637);border-top:1px solid var(--ui-edge,#426072);font-size:12px}
+#assemblyDialog #as-cargoPanel .as-row{grid-column:2;grid-row:1/3}
+#as-total{color:var(--ui-primary,#abeadc);font-size:13px;font-weight:600;grid-column:1;grid-row:1}
+#assemblyDialog #as-load{width:75px;display:inline;margin:0 0 0 6px;padding:4px}
+#assemblyDialog #as-risk{margin:0;grid-column:1;grid-row:3}
+#assemblyDialog #as-risk.warn{color:var(--ui-warn,#ffd18d)}
+#as-holds{display:flex;flex-wrap:wrap;gap:6px 12px;max-height:76px;overflow:auto;grid-column:1;grid-row:2}
+#assemblyDialog #as-holds label{margin:3px 0;font-weight:400}
+#assemblyDialog #as-cargoPanel>label{justify-self:end}
+#assemblyDialog #as-cargoPanel strong{display:none}
+#assemblyDialog #as-cargoPanel .as-row{justify-self:end}
+@media(max-width:850px){#assemblyDialog .as-work{min-width:800px}}
+
+#assemblyDialog .as-loads{grid-column:2;grid-row:2/4;text-align:right}
+#assemblyDialog #as-cargoPanel .as-row{grid-row:1}
+#assemblyDialog #as-aboard{width:75px;display:inline;margin:0 0 0 6px;padding:4px}
+#assemblyDialog .as-loads label{margin:2px 0}
+
+#assemblyDialog #as-reserve{color:var(--ui-primary,#a7e8dd);font-size:12px;margin:6px 0}
+
+#as-library,#assemblyDialog aside details{margin-block:6px}
+#as-library summary,#assemblyDialog aside summary{cursor:pointer}
+#as-library .as-row>*{min-width:0;flex:1}
+#as-library select{flex:2}
+#as-library p,#as-complex{font-size:12px;line-height:1.45}
+#as-library [hidden]{display:none}
+
+#assemblyDialog #as-kind{height:34px;flex:1 1 auto;padding:4px}
+#assemblyDialog #as-apply{flex:0 0 auto}
+#assemblyDialog #as-library summary{font-weight:600;color:var(--ui-accent,inherit)}
+#assemblyDialog #as-team .as-row{margin-top:5px}
+
+#assemblyDialog :is(#as-armament, #as-budget) { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.55; }
+
+#assemblyDialog :is(#as-support,#as-systems,#as-outlines){margin:4px 5px 2px 0}
+#as-trials details{margin-left:8px}
+#assemblyDialog #as-canvas.panning{cursor:grabbing!important}

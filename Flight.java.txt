@@ -1,0 +1,16 @@
+package data.missions.NAMESPACE;
+import com.fs.starfarer.api.mission.*;
+import com.fs.starfarer.api.fleet.*;
+public class MissionDefinition implements MissionDefinitionPlugin {
+ public void defineMission(MissionDefinitionAPI api){
+  api.initFleet(FleetSide.PLAYER,"LAB",FleetGoal.ESCAPE,false);
+  api.initFleet(FleetSide.ENEMY,"Pursuit",FleetGoal.ATTACK,true);
+  api.addToFleet(FleetSide.PLAYER,"NAMESPACE_hull_Trial",FleetMemberType.SHIP,true);
+  api.addToFleet(FleetSide.ENEMY,"mercury_Attack",FleetMemberType.SHIP,false);
+  api.setFleetTagline(FleetSide.PLAYER,"Survey flight");
+  api.setFleetTagline(FleetSide.ENEMY,"Patrol");
+  api.initMap(-5000f,5000f,-6000f,6000f);
+  api.addBriefingItem("Pilot your cruiser across the map and escape.");
+  api.addBriefingItem("Watch how the attached sections move with the hull.");
+ }
+}

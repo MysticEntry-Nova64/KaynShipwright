@@ -1,0 +1,71 @@
+/* New palettes only override semantic roles. Legacy Harbor colors remain fallbacks. */
+:root{--surface:#13202c;--input:#0c1621;--text:#eef5ff;--subtle:#bccee0;--edge:#607d94;--hover:#203e51;--primary:#77e4d4;--on-primary:#092627;--focus:#ffce72}
+:root[data-theme=graphite]{
+ --ui-surface:#25252f;--ui-card:#30303c;--ui-input:#181820;--ui-text:#fff8ee;--ui-subtle:#d1cdd8;--ui-edge:#777684;--ui-hover:#474152;--ui-primary:#ffd68a;--ui-on-primary:#261e14;--ui-focus:#a6eaff;--ui-warn:#ffb779;--ui-danger:#ff9da7;--ui-danger-bg:#412931;color-scheme:dark
+}
+:root[data-theme=folio]{
+ --ui-surface:#f1eee6;--ui-card:#e7e4da;--ui-input:#fffdf8;--ui-text:#202833;--ui-subtle:#45505b;--ui-edge:#817e71;--ui-hover:#d0e7e2;--ui-primary:#00625a;--ui-on-primary:#fffdf8;--ui-focus:#804008;--ui-warn:#804500;--ui-danger:#9d2638;--ui-danger-bg:#f9deda;color-scheme:light
+}
+:root:is([data-theme=graphite],[data-theme=folio]) body{
+ --paper:var(--ui-surface);--field:var(--ui-input);--ink:var(--ui-text);--muted:var(--ui-subtle);--line:var(--ui-edge);--tint:var(--ui-hover);--accent:var(--ui-primary);--action:var(--accent);--on:var(--ui-on-primary);--ring:var(--ui-focus);
+ --surface:var(--paper);--input:var(--field);--text:var(--ink);--subtle:var(--muted);--edge:var(--line);--hover:var(--tint);--primary:var(--action);--on-primary:var(--on);--focus:var(--ring);color:var(--ink);background:var(--field)
+}
+:root:not([data-theme=harbor]) :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--focus)!important;outline-offset:2px}
+:root:not([data-theme=harbor]) :is(button.primary,#reviewExport,#canvasLayers button[aria-pressed=true],button[aria-selected=true],button[aria-pressed=true]):not(:disabled){background:var(--primary)!important;color:var(--on-primary)!important;border-color:var(--primary)!important}
+:root:not([data-theme=harbor]) button:disabled{opacity:.68}
+:root:not([data-theme=harbor]) :is(button:not(:disabled),summary):hover{border-color:var(--primary)!important}
+:root:not([data-theme=harbor]) :is(.warning,.warn,.bad){color:var(--ui-warn)}
+:root:not([data-theme=harbor]) :is(.error,.danger){color:var(--ui-danger)}
+:root[data-grid=soft] #viewport{--mesh:#121c29}
+:root[data-grid=strong] #viewport{--mesh:#2e4056}
+:root:is([data-grid=soft],[data-grid=strong]) body:has(#showGrid:checked) #viewport{background-image:linear-gradient(var(--mesh) 1px,transparent 1px),linear-gradient(90deg,var(--mesh) 1px,transparent 1px)}
+:root[data-motion=reduce] *, :root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+#settings{width:100%;margin:8px 0}
+#preferences{width:min(394px,94vw);padding:0;max-height:94vh;border:1px solid var(--edge);background:var(--surface);color:var(--text);border-radius:12px;box-shadow:0 12px 50px #0005;margin:auto 3vw auto auto;overflow:auto}
+#preferences::backdrop{background:#0001}
+#preferences .prefHead,#preferences .prefActions{display:flex;align-items:center;gap:8px;padding:13px 18px}
+#preferences h2{color:var(--text);font:600 19px Segoe UI;margin:0 auto 0 0;text-transform:none;letter-spacing:0}
+#preferences .prefHead button{font-size:20px;line-height:20px;padding:2px 8px}
+#preferences fieldset{margin:0 18px 14px;padding:0;border:none;min-width:0}
+#preferences legend{color:var(--primary);font-size:12px;font-weight:650;letter-spacing:1px;text-transform:uppercase;padding:0;margin:0 0 8px}
+#preferences label:not(.skin){display:flex;justify-content:space-between;align-items:center;color:var(--text);margin:5px 0;font-weight:500}
+#preferences select{margin:0;width:48%;min-width:0;color:var(--text);background:var(--input);border:1px solid var(--edge)}
+#preferences .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#preferences .skin{display:grid;grid-template-columns:16px 1fr;align-items:center;gap:6px;padding:8px;border:1px solid var(--edge);border-radius:7px;cursor:pointer;background:var(--input);margin:0;color:var(--text)}
+#preferences .skin:has(:checked){background:var(--hover);border-color:var(--primary)}
+#preferences .skin:has(:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+#preferences input{accent-color:var(--primary);width:14px;height:14px;margin:0}
+#preferences .sample{grid-row:1;grid-column:1/-1;display:grid;grid-template-columns:4fr 3fr 2fr;height:34px;overflow:hidden;border-radius:4px;border:1px solid var(--edge)}
+[data-skin=harbor]{--a:#13202c;--b:#0a111c;--c:#77e4d4}
+[data-skin=graphite]{--a:#30303c;--b:#181820;--c:#ffd68a}
+[data-skin=folio]{--a:#e7e4da;--b:#fffdf8;--c:#00625a}
+.sample i{background:var(--a)}.sample i+i{background:var(--b)}.sample i:last-child{background:var(--c)}
+#preferences p{font-size:12px;color:var(--subtle);line-height:1.45;margin:8px 0 0}
+#preferences #prefStatus{margin:0 18px 12px}
+#preferences .prefActions{border-top:1px solid var(--edge)}
+#prefDefaults{margin-right:auto}
+#preferences #prefApply{background:var(--primary);color:var(--on-primary)}
+@media(forced-colors:active){#preferences .skin:has(:checked){border:2px solid Highlight}#preferences .skin:has(:focus-visible){outline:2px solid Highlight}}
+:root:is([data-theme=graphite],[data-theme=folio]) body{--popup:var(--surface);--popup-edge:var(--edge)}
+body #preferences::backdrop{background:transparent}
+#preferences input:focus-visible{outline:none!important}
+#preferences .skin strong{font-weight:600}
+#preferences select{font-weight:400}
+#preferences .prefBody{padding-top:4px}
+#preferences .prefHead{padding-bottom:10px}
+#preferences .prefActions{gap:7px}
+#preferences button{padding-inline:11px}
+#assemblyDialog .as-stage canvas,#referenceDialog .rl-stage canvas{background-color:#0b141f}
+
+#viewport .canvasNote,#viewport .canvasNote span{color:#c3d4de}
+body #preferences::backdrop{background:transparent!important}
+#preferences .prefHead button:hover,#preferences .skin:hover{border-color:var(--primary)}
+#preferences .prefBody fieldset{margin-bottom:13px}
+#preferences .skin input:focus-visible{outline:none!important}
+#preferences #prefStatus[data-error]{color:var(--ui-danger,#ffaaa7)}
+#preferences button:focus-visible,#preferences select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#preferences #prefDefaults{padding-inline:7px}
+#preferences .prefActions{flex-wrap:wrap}
+
+/* Secondary text follows the selected control's foreground. */
+:root:not([data-theme=harbor]) button:is([aria-selected=true],[aria-pressed=true]):not(:disabled) small {color:var(--on-primary)!important}

@@ -1,0 +1,44 @@
+#activeActions,#pointPanel{padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+#activeActions:has(#objectLabel[hidden]):has(#toolActions:empty):has(#toolHelp:empty){display:none}
+#objectTitle,#pointName{display:block;color:var(--ui-primary,#9be2d5);font-weight:600;letter-spacing:.3px}
+#toolObject{width:100%;margin:6px 0 8px;min-width:0}
+#toolActions{display:flex;flex-wrap:wrap;gap:6px}
+#toolActions button{flex:1 1 auto;padding:6px 8px;font-size:12px;min-height:31px}
+#toolActions [data-cmd=traceOutline],#toolActions [data-cmd=addEngine]{flex-basis:100%}
+#toolActions [data-cmd^=delete],#toolActions [data-cmd=removeMount],#toolActions [data-cmd=clearOutline]{color:var(--ui-danger,#ffb5ab)}
+#toolActions [aria-pressed=true],#pointApply{background:var(--action);color:var(--on)}
+#activeActions .hint,#pointPanel .hint{display:block;line-height:1.45;margin:8px 0;color:var(--ui-subtle,#b9cede);font-size:12px}
+#activeActions .hint:empty,#toolsPanel [hidden]{display:none!important}
+#pointPanel input{min-width:0;width:100%}
+#pointPanel .row>*{min-width:0;flex:1}
+#pointPanel{border-top:1px solid var(--action)}
+#canvas [role=button]:focus-visible{outline:2px solid #ffdc7f;outline-offset:3px}
+#geometryMenu{max-height:calc(100vh - 16px);overflow:auto}
+#geometryMenu button:focus-visible,#toolsPanel :focus-visible{outline:2px solid var(--ui-focus,#ffdc7f);outline-offset:1px}
+#mode[data-pending]{color:var(--ui-warn,#ffda8b)}
+@media(forced-colors:active){#canvas [role=button]:focus-visible,#geometryMenu button:focus-visible,#toolsPanel :focus-visible{outline:2px solid Highlight}}
+/* Let metadata wrap as a unit before splitting an identifier. */
+#mountList button{flex-wrap:wrap;gap:2px 6px;text-align:left}
+#mountList button small{margin:0;font-weight:400}
+#canvas .pickRing{fill:none;stroke:#fff4ab;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:4 2;filter:drop-shadow(0 1px 1px black)}
+#canvas [data-stack]{cursor:pointer}
+#canvas [data-stack] line{stroke:#71e1cf;stroke-width:1.3}
+#canvas [data-stack] circle{fill:#112e39;stroke:#75e3d4;stroke-width:1.7}
+#canvas [data-stack]:is(:focus,:hover) circle{stroke:#ffdd85;stroke-width:2.5}
+#canvas [data-stack] text{pointer-events:none;fill:#acfff2;stroke:none;font:700 12px "Segoe UI",sans-serif}
+#markerPicker{position:fixed;inset:auto;margin:0;width:218px;padding:11px;background:var(--ui-surface,#152534);color:var(--ui-text,#e3eff7);border:1px solid var(--ui-edge,#61899b);border-radius:9px;box-shadow:0 10px 24px #02091388;max-height:60vh;overflow:auto}
+#markerPicker strong{display:block;color:var(--ui-primary,#86e2d5);font-size:13px;margin:2px 3px 10px}
+#markerPicker button{display:block;text-align:left;width:100%;margin:4px 0;overflow-wrap:anywhere}
+#markerPicker button[aria-pressed=true]{border-color:var(--ui-primary,#76dece);background:var(--ui-hover,#204251)}
+#markerPicker button[aria-pressed=true]::after{content:" ✓";float:right}
+#markerPicker small{display:block;margin:10px 3px 2px;color:var(--ui-subtle,#c3d6e8);font-size:11px;white-space:pre}
+@media(forced-colors:active){#canvas [data-stack] circle{fill:Canvas;stroke:CanvasText}#canvas [data-stack] text{fill:CanvasText}#canvas .pickRing{stroke:Highlight}#markerPicker button[aria-pressed=true]{border:2px solid Highlight}}
+#groupInspector:not([hidden])~:is(#geometryInspector,#weaponInspector){display:none!important}
+#groupInspector{padding-bottom:14px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--ink)}
+#groupNames{color:var(--accent);padding:9px;background:var(--field);border-radius:5px;max-height:120px;overflow:auto;overflow-wrap:anywhere}
+#groupInspector button{width:100%;margin-top:5px}
+#groupReturn{background:var(--action);color:var(--on)}
+#canvas[data-multiple] .pickRing{stroke:#7df6e3;stroke-width:2;stroke-dasharray:none}
+#canvas .selectionBox{pointer-events:none;fill:#66e8d127;stroke:#80ffe9;stroke-width:1.5;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+@media(forced-colors:active){#canvas[data-multiple] .pickRing,#canvas .selectionBox{stroke:Highlight}#canvas .selectionBox{fill:none}}
+#mountList button[data-grouped]{border-color:var(--accent);background:var(--tint)}

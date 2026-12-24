@@ -1,0 +1,5 @@
+UI artwork
+
+The supplied folder-selection guide is unchanged. Ship-and-arrow SVG icons are project-native shapes in index.html.
+
+state-artwork-2026-11-22 contains the fixed v11 Wink144 Oops guide and v4 farewell salute160/110. See docs/mascot-provenance.md and the asset manifest for exact identities. The farewell uses a user-authorized mouth-only refinement of the retained salute. It remains selected working artwork, not new artistic approval.

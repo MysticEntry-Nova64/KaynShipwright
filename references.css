@@ -1,0 +1,30 @@
+#referenceShip{width:100%;margin:7px 0}
+#referenceDialog{width:min(1150px,96vw);height:min(820px,94vh);max-width:96vw;max-height:94vh;padding:0;overflow:auto;background:var(--ui-surface,#111b26);color:var(--ui-text,#e5edf5);border:1px solid var(--ui-edge,#43596b);border-radius:12px}
+#referenceDialog[open]{display:grid;grid-template-rows:auto minmax(400px,1fr) auto}
+#referenceDialog::backdrop{background:#040914b8}
+#referenceDialog :is(header,footer){display:flex;position:static;height:auto;align-items:center;gap:10px;padding:12px 18px;background:var(--ui-surface,#172330);flex-wrap:wrap}
+#referenceDialog h2{margin:2px 0;font-size:20px}
+#referenceDialog small,#referenceDialog legend{color:var(--ui-primary,#90e2d4);letter-spacing:1.2px;font-size:11px;font-weight:700}
+#rl-base{margin-right:auto;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ui-subtle,#a8bed0)}
+#referenceDialog .rl-main{display:grid;grid-template-columns:minmax(0,1fr) 294px;min-height:0}
+#referenceDialog .rl-view{position:relative;background:var(--ui-input,#0b111c);min-height:0}
+#rl-canvas{display:block;width:100%;height:100%;touch-action:none;position:absolute;inset:0;outline-offset:-3px}
+#rl-readout{position:absolute;bottom:14px;left:14px;padding:7px 11px;background:var(--ui-surface,#142332);border:1px solid var(--ui-edge,#385366);border-radius:5px;color:var(--ui-warn,#ffe298);pointer-events:none;font-variant-numeric:tabular-nums}
+#referenceDialog section{padding:14px;background:var(--ui-surface,#141f2b);overflow:auto;border-left:1px solid var(--ui-edge,#344556)}
+#referenceDialog section div{display:flex;gap:8px;align-items:center}
+#referenceDialog :is(button,input,select){margin:0;min-width:0;font:inherit}
+#referenceDialog button{padding:6px 11px;min-height:31px}
+#referenceDialog :is(button[aria-pressed=true],#rl-done){background:var(--ui-primary,#9ce2d5);color:var(--ui-on-primary,#0b1922)}
+#referenceDialog section :is(select,label,button){flex:1}
+#referenceDialog section :is(input:not([type=checkbox]),select,#rl-align,#rl-png){width:100%;box-sizing:border-box}
+#referenceDialog section #rl-add{flex:0 0 auto}
+#referenceDialog label{display:block;color:var(--ui-text,#ceddeb);font-size:13px;font-weight:600;margin:0 0 6px}
+#referenceDialog label input:not([type=checkbox]){margin-top:5px}
+#referenceDialog #rl-list{height:92px;margin-bottom:7px;padding:3px}
+#rl-list option{padding:3px 6px}
+#referenceDialog #rl-png{margin:7px 0 15px}
+#referenceDialog fieldset{margin:15px 0 0;min-width:0;border:1px solid var(--ui-edge,#395062);border-radius:7px;padding:12px 10px}
+#referenceDialog #rl-percent{float:right;color:var(--ui-primary,#9ce2d5)}
+#referenceDialog :is(footer,p){font-size:13px;line-height:1.5;color:var(--ui-subtle,#b8cedf)}
+#referenceDialog :focus-visible{outline:2px solid var(--ui-focus,#ffd679)}
+@media(forced-colors:active){#referenceDialog :focus-visible,#referenceDialog [aria-pressed=true]{outline:2px solid Highlight}}

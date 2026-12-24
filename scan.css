@@ -1,0 +1,17 @@
+#geometryInspector #geometryHint{font-size:13px;line-height:1.55;color:var(--ui-subtle,#c7d7e5);margin:12px 0}
+#geometryInspector #geometrySelection:empty{display:none}
+#geometryFields label{font-weight:600}
+#geometryFields input{font-weight:400}
+#scanCoverage{border-top:1px solid var(--ui-edge,#354658);padding:12px 0 2px;line-height:1.6;font-size:13px;font-variant-numeric:tabular-nums}
+#scanCaption{display:block;color:var(--ui-primary,#a6e5dc);margin-bottom:5px}
+#scanCoverage div{color:var(--ui-primary,#abdcd5);overflow-wrap:anywhere}
+#scanCoverage div.outside,#scanSuggested{color:var(--ui-warn,#ffda8b)}
+#scanNumbers{margin:10px 0}
+#scanNumbers span{display:flex;justify-content:space-between;gap:6px;color:var(--ui-subtle,#cad9e6)}
+#scanNumbers b{font-weight:600;overflow-wrap:anywhere}
+#scanFit{width:100%;margin-top:2px;min-height:34px}
+#scanFit:focus-visible{outline:2px solid var(--ui-focus,#ffd679);outline-offset:2px}
+#geometryInspector [hidden]{display:none!important}
+#geometryInspector #scanFit{background:var(--action);color:var(--on);border-color:var(--action);font-weight:600}
+#geometryInspector #scanFit:hover{filter:brightness(1.1)}
+#scanCaption:focus-visible{outline:2px solid var(--ui-focus,#ffd679);outline-offset:3px}

@@ -1,0 +1,156 @@
+{
+ "lightac": {
+  "name": "Light Autocannon",
+  "type": "BALLISTIC",
+  "size": "SMALL",
+  "op": 4,
+  "beam": false
+ },
+ "lightmg": {
+  "name": "Light Machine Gun",
+  "type": "BALLISTIC",
+  "size": "SMALL",
+  "op": 3,
+  "beam": false
+ },
+ "lightag": {
+  "name": "Light Assault Gun",
+  "type": "BALLISTIC",
+  "size": "SMALL",
+  "op": 5,
+  "beam": false
+ },
+ "lightdualac": {
+  "name": "Light Dual Autocannon",
+  "type": "BALLISTIC",
+  "size": "SMALL",
+  "op": 5,
+  "beam": false
+ },
+ "lightdualmg": {
+  "name": "Light Dual Machine Gun",
+  "type": "BALLISTIC",
+  "size": "SMALL",
+  "op": 5,
+  "beam": false
+ },
+ "vulcan": {
+  "name": "Vulcan Cannon",
+  "type": "BALLISTIC",
+  "size": "SMALL",
+  "op": 4,
+  "beam": false
+ },
+ "railgun": {
+  "name": "Railgun",
+  "type": "BALLISTIC",
+  "size": "SMALL",
+  "op": 7,
+  "beam": false
+ },
+ "heavyac": {
+  "name": "Heavy Autocannon",
+  "type": "BALLISTIC",
+  "size": "MEDIUM",
+  "op": 10,
+  "beam": false
+ },
+ "heavymauler": {
+  "name": "Heavy Mauler",
+  "type": "BALLISTIC",
+  "size": "MEDIUM",
+  "op": 12,
+  "beam": false
+ },
+ "hellbore": {
+  "name": "Hellbore Cannon",
+  "type": "BALLISTIC",
+  "size": "LARGE",
+  "op": 16,
+  "beam": false
+ },
+ "gauss": {
+  "name": "Gauss Cannon",
+  "type": "BALLISTIC",
+  "size": "LARGE",
+  "op": 25,
+  "beam": false
+ },
+ "harpoon": {
+  "name": "Harpoon MRM",
+  "type": "MISSILE",
+  "size": "SMALL",
+  "op": 4,
+  "beam": false
+ },
+ "harpoonpod": {
+  "name": "Harpoon MRM Pod",
+  "type": "MISSILE",
+  "size": "MEDIUM",
+  "op": 10,
+  "beam": false
+ },
+ "hurricane": {
+  "name": "Hurricane MIRV Launcher",
+  "type": "MISSILE",
+  "size": "LARGE",
+  "op": 20,
+  "beam": false
+ },
+ "mininglaser": {
+  "name": "Mining Laser",
+  "type": "ENERGY",
+  "size": "SMALL",
+  "op": 1,
+  "beam": true
+ },
+ "pdlaser": {
+  "name": "PD Laser",
+  "type": "ENERGY",
+  "size": "SMALL",
+  "op": 3,
+  "beam": true
+ },
+ "taclaser": {
+  "name": "Tactical Laser",
+  "type": "ENERGY",
+  "size": "SMALL",
+  "op": 4,
+  "beam": true
+ },
+ "amblaster": {
+  "name": "Antimatter Blaster",
+  "type": "ENERGY",
+  "size": "SMALL",
+  "op": 9,
+  "beam": false
+ },
+ "gravitonbeam": {
+  "name": "Graviton Beam",
+  "type": "ENERGY",
+  "size": "MEDIUM",
+  "op": 9,
+  "beam": true
+ },
+ "heavyblaster": {
+  "name": "Heavy Blaster",
+  "type": "ENERGY",
+  "size": "MEDIUM",
+  "op": 12,
+  "beam": false
+ },
+ "hil": {
+  "name": "High Intensity Laser",
+  "type": "ENERGY",
+  "size": "LARGE",
+  "op": 20,
+  "beam": true
+ },
+ "autopulse": {
+  "name": "Autopulse Laser",
+  "type": "ENERGY",
+  "size": "LARGE",
+  "op": 20,
+  "beam": false
+ }
+}
