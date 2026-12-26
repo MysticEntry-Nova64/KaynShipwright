@@ -82,7 +82,7 @@ async function plan(parent, items, mode, decide) {
   }
   return targets;
 }
-async function publish(temporary, file, expected) {
-  return require('./publication.cjs').publish(temporary, file, expected, inspect);
+async function publish(temporary, file, expected, bytes) {
+  return require('./publication.cjs').publish(temporary, file, expected, inspect, bytes);
 }
 module.exports = { plan, publish, inspect };

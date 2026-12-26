@@ -13,7 +13,7 @@ export const shieldMods = new Map([
 ]);
 export const conversions = ['frontemitter', 'adaptiveshields'];
 export function shieldReason(p: Project, id: string, others: string[] = []) {
-  if (!shieldMods.has(id)) {
+  if (!shieldMods.has(id) && id !== 'stabilizedshieldemitter') {
     return;
   }
   if (

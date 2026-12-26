@@ -7,7 +7,7 @@ function side(a: Point, b: Point, p: Point) {
   const n = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
   return Math.abs(n) < 1e-8 ? 0 : Math.sign(n);
 }
-function touches(a: Point, b: Point, c: Point, d: Point) {
+export function touches(a: Point, b: Point, c: Point, d: Point) {
   for (const i of [0, 1] as const) {
     if (
       Math.max(Math.min(a[i], b[i]), Math.min(c[i], d[i])) >
@@ -18,7 +18,7 @@ function touches(a: Point, b: Point, c: Point, d: Point) {
   }
   return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0;
 }
-function inside([x, y]: Point, poly: Point[]) {
+export function inside([x, y]: Point, poly: Point[]) {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [a, b] = poly[i],
@@ -29,7 +29,7 @@ function inside([x, y]: Point, poly: Point[]) {
   }
   return hit;
 }
-function shape(p: Section) {
+export function shape(p: Section) {
   const h = p.project.hull,
     outline: Point[] = [],
     angle = radians(p);

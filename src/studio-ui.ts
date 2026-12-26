@@ -3,15 +3,19 @@ import { setCaption } from './canvas-frame';
 import { mountOptions } from './mount-options';
 import type { Project } from './core';
 
+import { installHeaderMenus } from './header-menus';
+import { projectPicker, type FileChoice } from './project-picker';
 interface ExportState {
   names: string[];
   mounts: number;
   issues: { kind: 'error' | 'warning'; text: string; open: () => void }[];
 }
 interface Host {
+  runFile: (id: string, ids?: string[]) => void;
+  choices: () => FileChoice[];
   selectMount: (id: string) => void;
 
-  exportState: (scope: string) => ExportState;
+  exportState: (scope: string[]) => ExportState;
 }
 
 /** One controller per window. The host owns editing, history, IO and export. */
@@ -72,61 +76,39 @@ export function installStudioUI(host: Host) {
   }
   search.addEventListener('input', filter);
 
-  const menus = ['openMenu', 'moreMenu', 'shipNav'].map((id) => $<HTMLDetailsElement>(id));
-  for (const menu of menus) {
-    menu.addEventListener('keydown', (e) => {
-      if (!['ArrowDown', 'ArrowUp'].includes(e.key)) {
-        return;
-      }
-      e.preventDefault();
-      menu.open = true;
-      const buttons = Array.from(menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
-      const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-      buttons[
-        e.key === 'ArrowDown' ? (i + 1) % buttons.length : i <= 0 ? buttons.length - 1 : i - 1
-      ]?.focus();
-    });
-    menu.addEventListener('toggle', () => {
-      if (menu.open) {
-        for (const other of menus) {
-          if (other !== menu) {
-            other.open = false;
-          }
-        }
-      }
-    });
-    menu.querySelectorAll('button').forEach((button) =>
-      button.addEventListener('click', () => {
-        menu.open = false;
-      }),
-    );
-  }
-  document.addEventListener('pointerdown', (event) => {
-    for (const menu of menus) {
-      if (!menu.contains(event.target as Node)) {
-        menu.open = false;
-      }
-    }
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      for (const menu of menus) {
-        if (menu.open) {
-          menu.open = false;
-          menu.querySelector('summary')?.focus();
-        }
-      }
-    }
-  });
-
+  installHeaderMenus(['openMenu', 'moreMenu', 'shipNav'].map((id) => $<HTMLDetailsElement>(id)));
   const review = $<HTMLDialogElement>('exportReviewDialog');
-  const scope = $<HTMLSelectElement>('exportReviewScope');
-  const format = $<HTMLSelectElement>('exportReviewFormat');
-  const continueExport = $<HTMLButtonElement>('exportReviewContinue');
+  const projectSelection = projectPicker($('fileRows'), reviewState);
+  let scope = 'current',
+    format = 'package',
+    saving = false;
+  const confirm = $<HTMLButtonElement>('exportReviewContinue');
+  const docs = () =>
+    host
+      .choices()
+      .filter((d) => (scope === 'current' ? d.current : scope === 'all' || projectSelection.has(d.id)));
   function reviewState() {
-    const state = host.exportState(scope.value);
-    $('exportReviewSummary').textContent =
-      state.names.join(', ') + ' · ' + state.mounts + ' weapon mounts';
+    const selected = docs(),
+      total = host.choices().length;
+    const state = host.exportState(selected.map((d) => d.id));
+    $('projectPicker').hidden = scope !== 'selected';
+    for (const group of ['exportReviewScope', 'exportReviewFormat']) {
+      for (const button of $(group).querySelectorAll('button')) {
+        button.setAttribute(
+          'aria-pressed',
+          String(button.value === (group === 'exportReviewScope' ? scope : format)),
+        );
+        if (button.value === 'all') {
+          button.textContent = 'All designs (' + total + ')';
+        }
+      }
+    }
+    $('exportReviewSummary').textContent = !selected.length
+      ? 'No designs selected'
+      : (selected.length === 1 ? state.names[0] : selected.length + ' of ' + total + ' designs') +
+        ' · ' +
+        state.mounts +
+        ' weapon mounts';
     const checks = $('exportReviewChecks');
     checks.replaceChildren();
     const errors = state.issues.filter((i) => i.kind === 'error'),
@@ -151,51 +133,90 @@ export function installStudioUI(host: Host) {
       checks.append(button);
     }
 
-    continueExport.disabled = !!errors.length;
-    $('exportReviewNext').textContent = errors.length
-      ? 'Choose an issue above to return to the design. Correct the errors before exporting.'
-      : warnings.length
-        ? 'You can continue or choose a warning to inspect it.'
-        : format.value === 'package'
-          ? 'Next: choose the package name/version, then its destination folder.'
-          : 'Next: choose the layout file destination' + (scope.value === 'all' ? ' folder.' : '.');
+    if (!selected.length) {
+      checks.replaceChildren();
+    }
+    const countText = selected.length === 1 ? '1 design' : selected.length + ' designs';
+    confirm.disabled = !selected.length;
+    confirm.textContent = !selected.length
+      ? saving
+        ? 'Save projects'
+        : 'Export designs'
+      : errors.length
+        ? 'Resolve errors →'
+        : saving
+          ? 'Save ' + countText
+          : 'Export ' + countText + ' ↗';
+    $('exportReviewNext').textContent = !selected.length
+      ? 'Choose a design above or use Select all.'
+      : errors.length
+        ? 'Select a problem to inspect it. Resolve errors opens the first one.'
+        : saving
+          ? 'Choose a folder for ' + countText + '. Only successful saves update recovery.'
+          : (format === 'package' ? 'One design package' : 'Layout output') +
+            ' · ' +
+            countText +
+            '. Export leaves unsaved edits unchanged.';
+    return errors;
   }
-  $('reviewExport').addEventListener('click', () => {
+  function openReview(id: string) {
+    saving = id === 'saveSelected';
+    scope =
+      saving || id === 'exportSelected'
+        ? 'selected'
+        : id === 'exportAll' || id === 'exportShipsAll'
+          ? 'all'
+          : 'current';
+    format = id === 'exportShipsAll' ? 'ship' : 'package';
+    $('fileKicker').textContent = saving ? 'SHIPWRIGHT　/　SAVE' : 'SHIPWRIGHT　/　EXPORT';
+    $('exportReviewTitle').textContent = saving ? 'Save selected projects' : 'Export designs';
+    $('checksTitle').textContent = saving ? 'PROJECT CHECKS' : 'EXPORT CHECKS';
+    $('exportReviewScope').hidden = $('exportReviewFormat').hidden = saving;
+    projectSelection.reset(host.choices());
     reviewState();
     review.showModal();
-    if (continueExport.disabled) {
-      $('exportReviewChecks').querySelector('button')?.focus();
-    } else {
-      continueExport.focus();
+    review.querySelector('.fileBody')!.scrollTop = 0;
+    (scope === 'selected' ? $('pickAll') : confirm).focus();
+  }
+  for (const group of ['exportReviewScope', 'exportReviewFormat']) {
+    for (const button of $(group).querySelectorAll('button')) {
+      button.onclick = () => {
+        if (group === 'exportReviewScope') {
+          scope = button.value;
+        } else {
+          format = button.value;
+        }
+        reviewState();
+      };
     }
-  });
-  // A queued close may arrive after the next review has already opened.
-  review.addEventListener('close', () => {
+  }
+  $('pickAll').onclick = () => projectSelection.all(true);
+  $('pickNone').onclick = () => projectSelection.all(false);
+  for (const id of ['fileCancel', 'exportReviewClose']) {
+    $(id).onclick = () => review.close();
+  }
+  review.onclose = () => {
     if (!review.open) {
+      projectSelection.reset([]);
       $('exportReviewChecks').replaceChildren();
     }
-  });
-  $('exportReviewClose').addEventListener('click', () => review.close());
-  scope.addEventListener('change', reviewState);
-  format.addEventListener('change', reviewState);
-  continueExport.addEventListener('click', () => {
-    reviewState();
-    if (continueExport.disabled) {
+  };
+  confirm.onclick = () => {
+    const errors = reviewState();
+    if (confirm.disabled) {
       return;
     }
-    const id =
-      format.value === 'package'
-        ? scope.value === 'all'
-          ? 'exportAll'
-          : 'exportPackage'
-        : scope.value === 'all'
-          ? 'exportShipsAll'
-          : 'export';
+    const ids = docs().map((d) => d.id);
     review.close();
-    // Delegate to the original operation so snapshot and publication rules hold.
-    $<HTMLButtonElement>(id).click();
-  });
-
+    if (errors.length) {
+      errors[0].open();
+      return;
+    }
+    host.runFile(
+      saving ? 'saveSelected' : format === 'package' ? 'exportPackage' : 'export',
+      scope === 'current' ? undefined : ids,
+    );
+  };
   function fileState(dirty: boolean) {
     if ($('projectFileState').dataset.dirty === String(dirty)) {
       return;
@@ -204,6 +225,7 @@ export function installStudioUI(host: Host) {
     $('projectFileState').dataset.dirty = String(dirty);
   }
   return {
+    openReview,
     fileState,
     picker,
     filter,

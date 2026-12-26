@@ -50,6 +50,7 @@ export interface BatchResult {
 }
 export interface DesktopAPI {
   exploreRead?(kind: string): Promise<{ name: string; bytes: Uint8Array<ArrayBuffer> } | null | false>;
+  inventory(): Promise<{ rows: import('./eligibility').RecordInfo[]; notes: string[] } | null>;
   equipmentIndex(): Promise<string[] | null>;
   systemIndex(): Promise<import('./system-browser').Entry[] | null>;
   gameIndex(): Promise<import('./game-browser').GameIndex | null>;
@@ -74,7 +75,7 @@ export interface DesktopAPI {
   }>;
   chooseStarsectorLocation(): Promise<{ installation: string; needsSelection: boolean } | false>;
   onAlreadyOpen(callback: () => void): () => void;
-  save(name: string, text: string, document?: number): Promise<boolean>;
+  save(name: string, text: string, document?: number, asCopy?: boolean): Promise<boolean>;
   assembly(mode: 'example'): Promise<import('./assembly').Design>;
   assembly(mode: 'save' | 'export', model: import('./assembly').Design): Promise<string | false>;
   exportPackage(project: Project, preview: string, metadata?: PackageMetadata): Promise<string | false>;

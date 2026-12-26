@@ -160,16 +160,39 @@ function selectMount(id: string) {
 const studioUI = installStudioUI({
   selectMount,
 
-  exportState(scope) {
-    const docs = scope === 'all' ? droppedDesigns : [droppedDesigns[activeDrop]];
+  runFile,
+  choices: () =>
+    droppedDesigns.map((d, index) => ({
+      id: d.id,
+      name: d.project.hull.hullName,
+      detail: d.project.hull.hullId + ' · ' + d.project.hull.hullSize,
+      image: d.project.image,
+      dirty: d.dirty,
+      current: index === activeDrop,
+    })),
+  exportState(ids) {
+    const docs = droppedDesigns.filter((d) => ids.includes(d.id));
     const active = docs.filter(Boolean);
     return {
       names: active.map((d) => d.project.hull.hullName),
       mounts: active.reduce((n, d) => n + d.project.hull.weaponSlots.length, 0),
-      issues: active.flatMap((d) =>
-        checkDesign(d.project).lines.map((line) => ({
+      issues: active.flatMap((d) => {
+        const hullId = d.project.hull.hullId;
+        const duplicate =
+          active.findIndex(
+            (other) => other.project.hull.hullId.toLowerCase() === hullId.toLowerCase(),
+          ) !== active.indexOf(d);
+        const lines = checkDesign(d.project).lines.slice();
+        if (duplicate) {
+          lines.unshift({
+            kind: 'error',
+            text: 'Duplicate hull ID. Give this ship a unique ID before writing both files.',
+            action: lookup('hullId'),
+          });
+        }
+        return lines.map((line) => ({
           kind: line.kind,
-          text: d.project.hull.hullName + ' · ' + line.text,
+          text: d.project.hull.hullName + ' (' + hullId + ') · ' + line.text,
           open: () => {
             const index = droppedDesigns.indexOf(d);
             if (index < 0) {
@@ -178,8 +201,8 @@ const studioUI = installStudioUI({
             openDropped(index);
             navigation.go(line.action ?? lookup('inspector'));
           },
-        })),
-      ),
+        }));
+      }),
     };
   },
 });
@@ -214,6 +237,7 @@ const inspector = installInspector(
   },
 );
 const navigation = createNavigation({
+  runFile,
   returnToCanvas: () => precision.returnToCanvas(),
   statisticsView: showStatistics,
   campaignView: () => showPerformance(true),
@@ -291,7 +315,7 @@ function showPerformance(campaign = false) {
   );
 }
 on('performanceView', showPerformance);
-function manageLoadouts(mods = false) {
+function manageLoadouts(mods = false, view?: string) {
   precision.stop();
   geometry.cancel();
   rememberDrop();
@@ -308,6 +332,7 @@ function manageLoadouts(mods = false) {
       status('Loadouts updated. Undo restores the previous set.');
     },
     mods,
+    view,
   );
 }
 on('raw', () => showData(project));
@@ -359,7 +384,7 @@ on('docks', () => {
 import { installTabActions } from './tab-actions';
 const tabs = installTabActions({
   tabs: droppedDesigns,
-  busy: () => saveInFlight || batchInFlight || closeBusy,
+  busy: () => saveInFlight || exportBusy || batchInFlight || closeBusy,
   prepare() {
     precision.stop();
     gestures.finish();
@@ -708,7 +733,7 @@ async function finishClose(mode: 'recover' | 'discard') {
   if (closeBusy) {
     return;
   }
-  if (saveInFlight || batchInFlight) {
+  if (saveInFlight || exportBusy || batchInFlight) {
     $('closeError').hidden = false;
     $('closeError').textContent = 'Wait for the current save or export to finish, then try again.';
     return;
@@ -951,7 +976,7 @@ function draw() {
   // still use a live transform. Reuse only the immediately visible frame.
   viewport.read();
   const reset = artwork?.parentNode !== svg;
-  frame.begin(reset);
+  frame.begin(reset, h.weaponSlots.length >= 96);
   if (!artwork || reset) {
     svg.replaceChildren();
     artwork = document.createElementNS(NS, 'image');
@@ -1209,7 +1234,7 @@ function draw() {
 
           y2: tip[1],
 
-          stroke: colors[slot.type],
+          stroke: colors[slot.type] || '#aaa',
 
           'stroke-width': 0.7,
         },
@@ -1347,8 +1372,6 @@ function render() {
 
   checksPending = !!$('inspector').hidden;
   refreshIssues(checksPending ? undefined : checks.lines);
-
-  setDisabled($<HTMLButtonElement>('export'), !!checks.errors.length);
 
   setDisabled($<HTMLButtonElement>('undo'), history.index === 0);
 
@@ -1547,9 +1570,9 @@ async function pick(accept: string) {
   input.click();
 }
 
-async function save(name: string, text: string, documentId?: number) {
+async function save(name: string, text: string, documentId?: number, asCopy = false) {
   if (window.desktop) {
-    return window.desktop.save(name, text, documentId);
+    return window.desktop.save(name, text, documentId, asCopy);
   }
 
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -1567,9 +1590,60 @@ async function save(name: string, text: string, documentId?: number) {
   return true;
 }
 
-on('save', () => void saveTab(droppedDesigns[activeDrop]));
-async function saveTab(d: DesignDocument): Promise<boolean> {
-  if (!d || saveInFlight || batchInFlight || !droppedDesigns.includes(d)) {
+function runFile(id: string, ids?: string[]) {
+  if (batchInFlight || saveInFlight || exportBusy) {
+    status('A file operation is already in progress.');
+    return;
+  }
+  precision.stop();
+  gestures.finish();
+  rememberDrop();
+  if (ids) {
+    const subset = droppedDesigns.filter((d) => ids.includes(d.id));
+    if (!ids.length || subset.length !== ids.length) {
+      status('Selection changed. Choose projects again.');
+      return;
+    }
+    return void batchAction(
+      id === 'saveSelected' ? 'save' : id === 'exportPackage' ? 'package' : 'ship',
+      subset,
+    );
+  }
+  if (id === 'saveSelected' || id === 'reviewExport' || id === 'exportSelected') {
+    studioUI.openReview(id);
+    return;
+  }
+  if (id === 'exportAll' || id === 'exportShipsAll') {
+    studioUI.openReview(id);
+    return;
+  }
+  if (id === 'save' || id === 'saveAs') {
+    return void saveTab(droppedDesigns[activeDrop], id === 'saveAs');
+  }
+  if (id === 'saveAll') {
+    return void batchAction('save');
+  }
+  if (id === 'exportPackage' || id === 'export') {
+    gestures.finish();
+    const errors = validate(project).errors;
+    if (errors.length) {
+      status(errors.join(' '));
+      return;
+    }
+    exportBusy = true;
+    void (id === 'exportPackage' ? geometry.exportPackage() : exportLayout())
+      .catch((error) => status(String(error)))
+      .finally(() => {
+        exportBusy = false;
+      });
+  }
+}
+let exportBusy = false;
+for (const id of ['save', 'saveAs', 'saveSelected', 'saveAll', 'reviewExport']) {
+  on(id, () => runFile(id));
+}
+async function saveTab(d: DesignDocument, asCopy = false): Promise<boolean> {
+  if (!d || saveInFlight || exportBusy || batchInFlight || !droppedDesigns.includes(d)) {
     return false;
   }
   precision.stop();
@@ -1586,6 +1660,7 @@ async function saveTab(d: DesignDocument): Promise<boolean> {
         snapshot.hull.hullId + '.shipwright.json',
         JSON.stringify(snapshot, null, 2),
         ticket.document,
+        asCopy,
       ))
     ) {
       status('Save canceled.');
@@ -1617,7 +1692,7 @@ async function saveTab(d: DesignDocument): Promise<boolean> {
 }
 
 let batchInFlight = false;
-async function batchAction(mode: 'save' | 'ship' | 'package') {
+async function batchAction(mode: 'save' | 'ship' | 'package', docs = droppedDesigns.slice()) {
   if (batchInFlight) {
     return;
   }
@@ -1626,19 +1701,18 @@ async function batchAction(mode: 'save' | 'ship' | 'package') {
     return;
   }
   batchInFlight = true;
-  gestures.finish();
-  await Promise.all(droppedDesigns.map((d) => autoOutline(d)));
-  rememberDrop();
-  for (const id of ['saveAll', 'exportAll', 'exportShipsAll']) {
-    $<HTMLButtonElement>(id).disabled = true;
-  }
-  precision.stop();
-  const entries = droppedDesigns.map((d) => ({
-    d,
-    ticket: d.session.beginSave(),
-    project: copyProject(d.project),
-  }));
   try {
+    await Promise.all(docs.map((d) => autoOutline(d)));
+    if (docs.some((d) => !droppedDesigns.includes(d))) {
+      throw Error('Document closed. Choose again.');
+    }
+    rememberDrop();
+    precision.stop();
+    const entries = docs.map((d) => ({
+      d,
+      ticket: d.session.beginSave(),
+      project: copyProject(d.project),
+    }));
     for (const entry of entries) {
       const errors = validate(entry.project).errors;
       if (errors.length) {
@@ -1646,7 +1720,9 @@ async function batchAction(mode: 'save' | 'ship' | 'package') {
       }
     }
     const metadata =
-      mode === 'package' ? await choosePackageMetadata('Shipwright design pack', true) : undefined;
+      mode === 'package'
+        ? await choosePackageMetadata('Shipwright design pack', true, undefined, entries.length)
+        : undefined;
     if (metadata === false) {
       status('Package export canceled.');
       return;
@@ -1667,7 +1743,14 @@ async function batchAction(mode: 'save' | 'ship' | 'package') {
     if (mode === 'save') {
       for (const r of result.results) {
         if (r.ok) {
-          const entry = entries.find((e) => e.d.id === r.id)!;
+          const entry = entries.find((e) => e.d.id === r.id);
+          if (
+            !entry ||
+            !droppedDesigns.includes(entry.d) ||
+            entry.d.session.document !== entry.ticket.document
+          ) {
+            continue;
+          }
           entry.d.session.finishSave(entry.ticket);
           entry.d.example = false;
           entry.d.dirty = entry.d.session.dirty;
@@ -1696,19 +1779,12 @@ async function batchAction(mode: 'save' | 'ship' | 'package') {
     status('Batch failed: ' + error);
   } finally {
     batchInFlight = false;
-    for (const id of ['saveAll', 'exportAll', 'exportShipsAll']) {
-      $<HTMLButtonElement>(id).disabled = false;
-    }
   }
 }
-on('saveAll', () => void batchAction('save'));
-on('exportAll', () => void batchAction('package'));
-on('exportShipsAll', () => void batchAction('ship'));
-
-on('export', () => {
+async function exportLayout() {
   const hull = toShip(project);
 
-  void save(`${hull.hullId}.ship`, JSON.stringify(hull, null, 2))
+  await save(`${hull.hullId}.ship`, JSON.stringify(hull, null, 2))
     .then((ok) => {
       if (ok) {
         status('Layout exported. Keep the PNG at the specified sprite path.');
@@ -1716,7 +1792,7 @@ on('export', () => {
     })
 
     .catch((e) => status(String(e)));
-});
+}
 
 on('example', () => void example());
 
@@ -2175,6 +2251,22 @@ svg.addEventListener(
 );
 
 window.addEventListener('keydown', (e) => {
+  if (
+    !e.defaultPrevented &&
+    e.ctrlKey &&
+    !e.altKey &&
+    !document.querySelector('dialog[open]') &&
+    !(e.target instanceof Element && e.target.matches('input,textarea,select,[contenteditable]'))
+  ) {
+    const key = e.key.toLowerCase();
+    if (key === 's' || key === 'e') {
+      e.preventDefault();
+      if (!e.repeat) {
+        runFile(key === 'e' ? 'reviewExport' : e.shiftKey ? 'saveAs' : 'save');
+      }
+      return;
+    }
+  }
   if (document.querySelector('dialog[open]')) {
     return;
   }

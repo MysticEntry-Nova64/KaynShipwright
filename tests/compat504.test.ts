@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ballisticSize, rangeBonus } from '../src/rangefinder.ts';
+import { targetingConflict } from '../src/fitted-effects.ts';
+test('Rangefinder respects hull class, pure slots, size, cap and PD', () => {
+  const mod = 'ballistic_rangefinder';
+  const hull = { hullSize: 'FRIGATE', weaponSlots: [{ type: 'BALLISTIC', size: 'MEDIUM' }] };
+  assert.ok(targetingConflict(hull, mod));
+  hull.hullSize = 'DESTROYER';
+  assert.equal(targetingConflict(hull, mod), undefined);
+  assert.equal(ballisticSize(hull), 2);
+  hull.weaponSlots[0].type = 'HYBRID';
+  assert.ok(targetingConflict(hull, mod));
+  const small = { type: 'BALLISTIC', size: 'SMALL' };
+  assert.equal(rangeBonus(2, 'lightac', small, 700), 100);
+  assert.equal(rangeBonus(2, 'lightmg', small, 300), 0);
+  assert.equal(rangeBonus(3, 'lightac', small, 850), 50);
+  assert.equal(rangeBonus(2, 'heavyneedler', { ...small, size: 'MEDIUM' }, 700), 0);
+  assert.equal(rangeBonus(3, 'heavyneedler', { ...small, size: 'MEDIUM' }, 700), 100);
+});

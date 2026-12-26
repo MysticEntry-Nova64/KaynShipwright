@@ -67,7 +67,23 @@ export const routes: Action[] = [
     aliases: 'ship folder library game mod files browse mods',
     area: 'Dialog',
   },
-  { id: 'reviewExport', name: 'Review export', aliases: 'package layout ship', area: 'Dialog' },
+  ...Object.entries({
+    reviewExport: 'Export',
+    save: 'Save project',
+    saveAs: 'Save as',
+    saveSelected: 'Save selected',
+    saveAll: 'Save all projects',
+    export: 'Export .ship',
+    exportSelected: 'Export selected',
+    exportPackage: 'Export package',
+    exportShipsAll: 'Export all .ship layouts',
+    exportAll: 'Export all design packages',
+  }).map(([id, name]) => ({
+    id,
+    name,
+    area: 'Files',
+    aliases: id === 'reviewExport' ? 'review export layout package' : 'files',
+  })),
   {
     id: 'inspector',
     name: 'Inspector & export checks',
@@ -124,6 +140,18 @@ export const routes: Action[] = [
     area: 'ShipData',
   },
   {
+    id: 'firingCheck',
+    name: 'Firing diagnostics',
+    aliases: 'weapon aim path fire range arc shoot groups',
+    area: 'ShipData',
+  },
+  {
+    id: 'inventoryCheck',
+    name: 'Inspect equipment',
+    aliases: 'inventory search stock hidden items',
+    area: 'ShipData',
+  },
+  {
     id: 'loadouts',
     name: 'Loadouts',
     aliases: 'variant variants fitting presets equipment flux vents capacitors groups',
@@ -169,7 +197,7 @@ export const routes: Action[] = [
     id: 'systems',
     name: 'Ship systems & defenses',
     aliases:
-      'phase cloak phasecloak damper field special defense defence plasma jets burn drive temporal shell maneuvering jets abilities',
+      'accelerated ammo feeder ammofeed phase cloak phasecloak damper field special defense defence plasma jets burn drive temporal shell maneuvering jets abilities',
     area: 'Tools',
   },
   {

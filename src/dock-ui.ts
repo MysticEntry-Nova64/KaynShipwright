@@ -380,5 +380,6 @@ export function installDocks(read: () => Project, apply: (p: Project) => void) {
     };
     box.showModal();
     sync();
+    el('count').focus();
   };
 }

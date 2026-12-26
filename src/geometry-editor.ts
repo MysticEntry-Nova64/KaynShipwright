@@ -801,27 +801,26 @@ export function installGeometry(host: Host) {
       menu.hidden = true;
     }
   });
-  $('exportPackage').addEventListener('click', () => {
-    void (async () => {
-      host.gestures.finish();
-      const snapshot = copyProject(host.get()),
-        errors = validate(snapshot).errors;
-      if (errors.length) {
-        throw Error(errors.join('\n'));
-      }
-      if (!window.desktop?.exportPackage) {
-        throw Error('Open the desktop app to export a design package.');
-      }
-      const metadata = await choosePackageMetadata(snapshot.hull.hullName, false, snapshot.hull.hullId);
-      if (!metadata) {
-        host.status('Package export canceled.');
-        return;
-      }
-      const result = await window.desktop.exportPackage(snapshot, await previewPNG(snapshot), metadata);
-      host.status(result ? `Design package exported: ${result}` : 'Package export canceled.');
-    })().catch((e) => host.status(`Package export failed: ${e}`));
-  });
+  async function exportPackage() {
+    host.gestures.finish();
+    const snapshot = copyProject(host.get()),
+      errors = validate(snapshot).errors;
+    if (errors.length) {
+      throw Error(errors.join('\n'));
+    }
+    if (!window.desktop?.exportPackage) {
+      throw Error('Open the desktop app to export a design package.');
+    }
+    const metadata = await choosePackageMetadata(snapshot.hull.hullName, false, snapshot.hull.hullId);
+    if (!metadata) {
+      host.status('Package export canceled.');
+      return;
+    }
+    const result = await window.desktop.exportPackage(snapshot, await previewPNG(snapshot), metadata);
+    host.status(result ? `Design package exported: ${result}` : 'Package export canceled.');
+  }
   return {
+    exportPackage,
     draw,
     render,
     perform,

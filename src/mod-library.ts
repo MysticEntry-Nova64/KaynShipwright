@@ -1,3 +1,22 @@
+const inspectionNotes = new Map([
+  [
+    'safetyoverrides',
+    'RC10 Hammerhead trial · Heavy Needler range fell from 700 to 512.5. Venting disabled. Hull restrictions and combined effects need verification.',
+  ],
+  [
+    'converted_hangar',
+    'Added one bay in the RC10 Hammerhead fixture. Wing selection, crew and carrier restrictions still need validation.',
+  ],
+  [
+    'missile_autoloader',
+    'Limited reload pool for eligible launchers. A successful spawn does not verify reload timing or exhaustion.',
+  ],
+  [
+    'fragment_swarm',
+    'Requires separate verification of swarm behavior, compatible weapons and visual effects.',
+  ],
+]);
+import { targetingConflict } from './fitted-effects';
 import { costFor } from './statistics';
 import { stockMods } from './stock-mods';
 import { explanation } from './hullmods';
@@ -11,7 +30,7 @@ export function library(p: Project, v: Variants, a: Preset, fit: (id: string) =>
   d.innerHTML = `<small></small><h2 id="mlTitle">Hull modifications</h2>
  <div class="mlBar"><input id="modQuery" type="search" aria-label="Search modifications" placeholder="Search by name, category or ID"><select id="mlFilter" aria-label="Show modifications"><option value="">All stock</option><option value="ready">Compatible</option><option value="blocked">Incompatible</option><option value="inspect">Inspect only</option></select></div>
  <div id="mlCount" role="status"></div><div id="mlList" tabindex="0" role="region" aria-label="Matching modifications"></div>
- <footer><span>Fit first, then choose the installation type in Loadouts. One shield S-mod per variant.</span><button>Back</button></footer>`;
+ <footer><span>Installation choices depend on the modification. One shield S-mod per variant.</span><button>Back</button></footer>`;
   document.body.append(d);
   const input = d.querySelector('input')!,
     filter = d.querySelector('select')!,
@@ -31,7 +50,12 @@ export function library(p: Project, v: Variants, a: Preset, fit: (id: string) =>
       const m = { ...raw, op: costFor(p, raw.id) ?? null };
       const installed = [v.builtIns, a.hullMods, a.permaMods, a.sMods].some((xs) => xs?.includes(m.id));
       const effect = explanation(m.id),
-        reason = shieldReason(p, m.id, [...(a.hullMods ?? []), ...(a.sMods ?? [])]);
+        reason =
+          targetingConflict(p.hull, m.id, [
+            ...(a.hullMods ?? []),
+            ...(v.builtIns ?? []),
+            ...(a.permaMods ?? []),
+          ]) || shieldReason(p, m.id, [...(a.hullMods ?? []), ...(a.sMods ?? [])]);
       const state = installed ? 'installed' : !effect ? 'inspect' : reason ? 'blocked' : 'ready';
       return { m, effect, reason, state };
     })
@@ -62,6 +86,7 @@ export function library(p: Project, v: Variants, a: Preset, fit: (id: string) =>
         (p.defense?.arc === 360 && m.id === 'extendedshieldemitter'
           ? 'Already at 360°. Check for wasted coverage.'
           : effect) ||
+        inspectionNotes.get(m.id) ||
         m.id + '  ·  ' + m.script;
       if (state === 'blocked') {
         hint.className = 'modProblem';

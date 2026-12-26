@@ -26,7 +26,7 @@ function registerImportHandlers({
 
   function handle(channel, action) {
     ipcMain.handle(channel, async (event, ...args) => {
-      if (event.sender !== window.webContents) throw Error("Invalid sender");
+      if (event.sender !== window.webContents) {throw Error("Invalid sender");}
       return action(...args);
     });
   }
@@ -42,7 +42,7 @@ function registerImportHandlers({
 
   function sourceEntry(id) {
     const entry = catalog.get(id);
-    if (!entry) throw Error("Select a ship from the current source list.");
+    if (!entry) {throw Error("Select a ship from the current source list.");}
     return entry;
   }
 
@@ -52,29 +52,30 @@ function registerImportHandlers({
     }
   }
 
+  handle('inventory',async()=>require('./inventory.cjs').inventory((await locationStore.get()).installation));
   handle('equipment-index',async()=>{
-   const folder=(await locationStore.get()).installation
-   if(!folder)return null
-   const discovered=await require('./catalog431.cjs').discover(require('node:path').join(folder,'starsector-core'))
-   const {equipment}=require('../core-node.cjs')
-   return Object.keys(discovered).filter(id=>Object.hasOwn(equipment,id)&&JSON.stringify(discovered[id])===JSON.stringify(equipment[id]))
-  })
-  handle('system-index',async()=>require('./system-index.cjs').readSystems((await locationStore.get()).installation))
-  let index,version=0
+   const folder=(await locationStore.get()).installation;
+   if(!folder){return null;}
+   const discovered=await require('./catalog431.cjs').discover(require('node:path').join(folder,'starsector-core'));
+   const {equipment}=require('../core-node.cjs');
+   return Object.keys(discovered).filter(id=>Object.hasOwn(equipment,id)&&JSON.stringify(discovered[id])===JSON.stringify(equipment[id]));
+  });
+  handle('system-index',async()=>require('./system-index.cjs').readSystems((await locationStore.get()).installation));
+  let index,version=0;
   handle('game-index',async()=>{
-    const installation=(await locationStore.get()).installation
-    const serial=++version
-    index=null
-    if(!installation)return null
-    const result=await require('./game-catalog.cjs').readCatalog(installation)
-    if(serial!==version)throw Error('Index changed')
-    index=result
-    return {serial,installation,rows:result.summary,notes:result.notes}
-  })
+    const installation=(await locationStore.get()).installation;
+    const serial=++version;
+    index=null;
+    if(!installation){return null;}
+    const result=await require('./game-catalog.cjs').readCatalog(installation);
+    if(serial!==version){throw Error('Index changed');}
+    index=result;
+    return {serial,installation,rows:result.summary,notes:result.notes};
+  });
   handle('game-detail',(serial,key,review)=>{
-    if(!index||serial!==version||typeof key!=='string')throw Error('Refresh the game index.')
-    return index.detail(key,nativeImage,review===true)
-  })
+    if(!index||serial!==version||typeof key!=='string'){throw Error('Refresh the game index.');}
+    return index.detail(key,nativeImage,review===true);
+  });
   handle("ship-library-list", async () => {
     const result = await library.list();
     return {
@@ -95,7 +96,7 @@ function registerImportHandlers({
       properties: ["openDirectory"],
       defaultPath: current.installation || undefined,
     });
-    if (choice.canceled || !choice.filePaths?.length) return false;
+    if (choice.canceled || !choice.filePaths?.length) {return false;}
     return locationStore.set(choice.filePaths[0]);
   });
 
@@ -106,7 +107,7 @@ function registerImportHandlers({
       properties: ["openDirectory"],
       defaultPath: location.installation || undefined,
     });
-    if (choice.canceled || !choice.filePaths?.length) return false;
+    if (choice.canceled || !choice.filePaths?.length) {return false;}
     const entries = await scan(choice.filePaths[0]);
     await locationStore.rememberIfInstallation(choice.filePaths[0]);
     catalog = new Map(entries.map((entry) => [entry.id, entry]));
@@ -125,7 +126,7 @@ function registerImportHandlers({
         issues: result.issues,
       };
     } catch (error) {
-      if (error.code !== "SPRITE_REQUIRED") throw error;
+      if (error.code !== "SPRITE_REQUIRED") {throw error;}
       return {
         name: entry.name,
         hullSize: entry.hullSize,
@@ -143,14 +144,14 @@ function registerImportHandlers({
           file: await chooseFile("Choose a Starsector .ship file", ["ship"]),
           roots: [],
         };
-    if (!source.file) return false;
+    if (!source.file) {return false;}
     let prepared;
     try {
       prepared = await prepare(source.file, source.roots, null, verifyImage);
     } catch (error) {
-      if (error.code !== "SPRITE_REQUIRED") throw error;
+      if (error.code !== "SPRITE_REQUIRED") {throw error;}
       const sprite = await chooseFile(error.message, ["png"]);
-      if (!sprite) return false;
+      if (!sprite) {return false;}
       prepared = await prepare(source.file, source.roots, sprite, verifyImage);
     }
     const result = await library.add(prepared);

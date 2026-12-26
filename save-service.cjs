@@ -12,7 +12,7 @@ async function saveFile(destination, text, expected) {
     const bytes = Buffer.from(text, "utf8");
     await fs.writeFile(temporary, bytes, { flag: "wx" });
     if (!(await fs.readFile(temporary)).equals(bytes)) {throw Error("Save readback mismatch.");}
-    if (expected === undefined) {await fs.rename(temporary, destination);} else {await require('./native/destinations.cjs').publish(temporary, destination, expected);}
+    if (expected === undefined) {await fs.rename(temporary, destination);} else {await require('./native/destinations.cjs').publish(temporary, destination, expected, bytes);}
   } catch (error) {
     try {
       await fs.rm(stage, { recursive: true, force: true });

@@ -172,14 +172,14 @@ body .close-actions button:focus-visible{outline-color:var(--ring)}
   .studio-brand{margin-right:2px}
   .studio-header :is(#findAction,#helpAction,#raw){padding-inline:8px;gap:6px}
 }
-#helpDialog{width:min(440px,92vw);max-height:88vh;overflow:auto;line-height:1.55;padding:22px}
+#helpDialog{width:min(520px,92vw);max-height:88vh;overflow:auto;line-height:1.55;padding:22px}
 #helpDialog p:last-child{margin-bottom:0}
 #helpDialog kbd{font:inherit;font-weight:600;color:var(--accent)}
 .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;list-style:none;padding:0}
-.legend li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--ui-primary,#ffb56a)}
-.legend li:nth-child(2)::before{background:var(--ui-primary,#75c6ff)}
-.legend li:nth-child(3)::before{background:var(--ui-primary,#b3df85)}
-.legend li:nth-child(4)::before{background:var(--ui-primary,#d4a3ff)}
+.legend li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#ffad70}
+.legend li:nth-child(2)::before{background:#73cafa}
+.legend li:nth-child(3)::before{background:#b0e699}
+.legend li:nth-child(4)::before{background:#dc98e8}
 #guidance{
   position:fixed;z-index:2200;max-width:min(270px,calc(100vw - 20px));width:max-content;
   font:400 12px/1.5 "Segoe UI",sans-serif;overflow-wrap:anywhere;padding:8px 11px;
@@ -448,3 +448,38 @@ body .studio-header #brandSettings svg{width:15px;height:15px;flex:none}
 
 /* Keep the active tab visible when the first edit changes the save caption. */
 #projectFileState { min-inline-size: 10em; text-align: end; }
+
+.splitSave{display:flex;align-items:stretch;gap:0}.splitSave #save{border-radius:6px 0 0 6px}.splitSave #moreMenu summary{border-radius:0 6px 6px 0;padding-inline:9px;min-width:30px;height:100%;margin-left:-1px}
+#exportReviewDialog [hidden]{display:none!important}
+#exportReviewDialog .dismissFile{float:right;font-size:19px}
+#exportReviewDialog small{display:block;color:var(--ui-primary);font-weight:650;letter-spacing:1px}
+#exportReviewDialog h2{margin:6px 0;text-transform:none;font-size:21px}
+#exportReviewDialog [role=group]{display:flex;gap:5px;margin:14px 0;align-items:center;flex-wrap:wrap}
+#exportReviewDialog [role=group] strong{flex-basis:100%}
+#exportReviewDialog [role=group] button{flex:1;white-space:normal}
+#exportReviewDialog button[aria-pressed=true]{border-color:var(--ui-primary);background:color-mix(in srgb,var(--ui-primary) 16%,var(--ui-surface));color:var(--ui-primary)}
+#fileRows{max-height:23vh;overflow:auto;margin-block:6px}
+#fileRows label{display:flex;align-items:center;gap:12px;padding:7px;overflow-wrap:anywhere;cursor:pointer;border-bottom:1px solid var(--ui-edge)}
+#fileRows input{width:17px;height:17px;accent-color:var(--ui-primary)}
+#fileRows label:has(:checked){background:color-mix(in srgb,var(--ui-primary) 10%,transparent)}
+#fileRows img{width:32px;height:36px;object-fit:contain}
+#fileRows span small{letter-spacing:0;font-weight:400}
+.fileFoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;border-top:1px solid var(--ui-edge);padding-top:12px}
+#exportReviewChecks{margin:8px 0;display:grid;gap:6px}
+#as-drift:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#as-drift input{min-width:0;width:100%}
+#as-drift label{font-size:11px}
+#as-cross{color:var(--ui-text);font-weight:600}
+#exportReviewDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#exportReviewDialog .fileBody{overflow:auto;min-height:0;padding:3px 6px}
+#exportReviewDialog .fileFoot{flex:none;padding:10px 6px 0}
+#exportReviewDialog .fileBody p{margin-block:8px}
+#exportReviewDialog #exportReviewChecks{max-height:none;overflow:visible}
+#exportReviewDialog #fileRows{max-height:22vh}
+
+#helpDialog h3{margin:1em 0 .25em;font-size:1.04em}
+#helpDialog p{margin:.5em 0}
+#helpDialog summary{cursor:pointer;padding:.35em 0;font-weight:600}
+#helpDialog .legend{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));margin:.4em 0 1em}
+.legend li::before{outline:1px solid color-mix(in srgb,currentColor 45%,transparent)}
+@media(forced-colors:active){.legend li::before{outline:1px solid CanvasText}}

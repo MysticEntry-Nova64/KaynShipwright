@@ -21,7 +21,7 @@ function parseExtended(text) {
       continue;
     }
     if (c === "#" || (c === "/" && n === "/")) {
-      while (i < text.length && text[i] !== "\n") i++;
+      while (i < text.length && text[i] !== "\n" && text[i] !== "\r") i++;
       clean += "\n";
       continue;
     }

@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld('shipFiles', {
 });
 contextBridge.exposeInMainWorld("desktop", {
   exploreRead: kind => ipcRenderer.invoke('explore-read',kind),
-  equipmentIndex:()=>ipcRenderer.invoke('equipment-index'),
+  inventory:()=>ipcRenderer.invoke('inventory'),equipmentIndex:()=>ipcRenderer.invoke('equipment-index'),
   systemIndex:()=>ipcRenderer.invoke('system-index'),
   gameIndex:()=>ipcRenderer.invoke('game-index'),
   gameDetail:(serial,key,review)=>ipcRenderer.invoke('game-detail',serial,key,review),
@@ -37,7 +37,7 @@ contextBridge.exposeInMainWorld("desktop", {
   scanShips: () => ipcRenderer.invoke("ship-source-scan"),
   previewShip: (id) => ipcRenderer.invoke("ship-source-preview", id),
   importShip: (id) => ipcRenderer.invoke("ship-library-add", id),
-  save: (name, text, document) => ipcRenderer.invoke("save", { name, text, document }),
+  save: (name, text, document, asCopy) => ipcRenderer.invoke("save", { name, text, document, asCopy }),
   exportPackage: (project, preview, metadata) =>
     ipcRenderer.invoke("export-package", { project, preview, metadata }),
 });

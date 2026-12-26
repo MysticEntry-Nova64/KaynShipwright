@@ -13,7 +13,7 @@ const normalUserData = path.join(app.getPath("appData"), "Kayn Shipwright");
 const explicitUserData = process.env.SHIPWRIGHT_USER_DATA;
 const hiddenSmoke = process.env.SHIPWRIGHT_TEST_HIDDEN === "1";
 if (hiddenSmoke && (!explicitUserData || !path.isAbsolute(explicitUserData) ||
-    path.resolve(explicitUserData).toLowerCase() === path.resolve(normalUserData).toLowerCase())) {
+    [normalUserData,...["Kayn Shipwright Lab 510","Kayn Shipwright Lab 504","Kayn Shipwright Lab 505","Kayn Shipwright Lab 506","Kayn Shipwright Lab 507","Kayn Shipwright Lab 508","Kayn Shipwright Lab 509"].map(name=>path.join(app.getPath("appData"),name))].some(folder=>path.resolve(explicitUserData).toLowerCase()===path.resolve(folder).toLowerCase()))) {
   process.stderr.write("Hidden smoke mode requires an explicit absolute non-default SHIPWRIGHT_USER_DATA.\n");
   process.exit(64);
 }
@@ -139,7 +139,7 @@ if (!app.requestSingleInstanceLock()) {
     if(!parent){return false;}
     return require('./assembly-export.cjs').publish(parent,model,require('electron').nativeImage);
   });
-  ipcMain.handle("save", async (event, { name, text, document }) => {
+  ipcMain.handle("save", async (event, { name, text, document, asCopy }) => {
     if (
       event.sender !== win.webContents ||
       typeof text !== "string" ||
@@ -148,7 +148,7 @@ if (!app.requestSingleInstanceLock()) {
       !/^[-\w.]+$/.test(name)
     ) {throw Error("Invalid save request");}
     const { filePath, canceled, stamp } = await dialog.showSaveDialog(win, {
-      defaultPath: name, document,
+      defaultPath: name, document:asCopy?undefined:document,
     });
     if (canceled) {return false;}
     const ok=await saveFile(filePath, text, stamp);
@@ -164,7 +164,7 @@ if (!app.requestSingleInstanceLock()) {
     const {preflight,runBatch}=require('./native/workspace-service.cjs');preflight(items,mode);if(mode==='package'){require('./package-service.cjs').buildDesignPack(items,metadata);}
     let parent=useExplorer ? null : batchFolders[mode];
     if(!parent){
-const {canceled,filePaths}=await dialog.showOpenDialog(win,{title:mode==='save'?'Choose a folder for all editable projects':'Choose a folder for all exported designs',properties:['openDirectory','createDirectory']});if(canceled){return false;}parent=filePaths[0];
+const {canceled,filePaths}=await dialog.showOpenDialog(win,{title:mode==='save'?'Choose a folder for editable projects':'Choose a folder for exported designs',properties:['openDirectory','createDirectory']});if(canceled){return false;}parent=filePaths[0];
     }
     const decide = useExplorer ? dialog.review : async conflicts => {
       const {response} = await dialog.showMessageBox(win, {

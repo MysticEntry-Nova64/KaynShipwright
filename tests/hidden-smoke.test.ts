@@ -163,7 +163,13 @@ test('hidden smoke is opt-in, requires a separate absolute profile and never foc
     undefined,
     'relative-profile',
     normal,
-    path.join(normal, '..', 'Kayn Shipwright'),
+    path.join(appData, 'Kayn Shipwright Lab 506'),
+    path.join(appData, 'Kayn Shipwright Lab 507'),
+    path.join(appData, 'Kayn Shipwright Lab 508'),
+    path.join(appData, 'Kayn Shipwright Lab 509'),
+    path.join(appData, 'Kayn Shipwright Lab 504'),
+    path.join(appData, 'Kayn Shipwright Lab 505'),
+    path.join(normal, '..', 'Kayn Shipwright Lab 510'),
   ]) {
     const env: Record<string, string> = { SHIPWRIGHT_TEST_HIDDEN: '1' };
     if (override !== undefined) {

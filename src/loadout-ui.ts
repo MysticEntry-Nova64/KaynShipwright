@@ -3,11 +3,13 @@ import { compareVariants } from './variant-compare';
 import { catalog } from './wing-catalog';
 import { loadout, wingLabel } from './wings';
 import type { Project } from './core';
+import { diagnostics } from './firing-ui';
+import { inspectInventory } from './inventory-ui';
 import { equipment } from './equipment';
 import { initial, editable, issue, fits, reviewFits, type Variants, fittedWings } from './loadouts';
 import { openGameBrowser } from './game-browser';
 import { limitFor } from './statistics';
-export function openLoadouts(p: Project, apply: (v: Variants) => void, mods = false) {
+export function openLoadouts(p: Project, apply: (v: Variants) => void, mods = false, view?: string) {
   const d = document.createElement('dialog');
   d.id = 'loadoutEditor';
   d.setAttribute('aria-labelledby', 'loTitle');
@@ -16,9 +18,9 @@ export function openLoadouts(p: Project, apply: (v: Variants) => void, mods = fa
  <div class="loBody">
  <section class="loRow"><label>Name<input maxlength="36" id="loName"></label><label title="Ordnance points shared by all variants">OP budget<select id="loBudget"><option value="auto">Auto</option><option value="fixed">Fixed</option></select></label><label id="loLimitLabel" hidden>Limit<input type="number" id="loLimit" min="0" max="9999"></label><label>Vents<input type="number" min="0" max="${limitFor(p)}" id="loVents"></label><label>Capacitors<input type="number" min="0" max="${limitFor(p)}" id="loCaps"></label></section>
  <details id="loMods"><summary>Hull modifications</summary><div id="loModBody"></div></details>
- <h3>Fittings</h3><div id="loSlots"></div>
+ <h3>Fittings <button id="loFire">Firing diagnostics…</button></h3><div id="loSlots"></div>
  <div id="loWings"></div><h3>Groups</h3><div id="loGroups"></div>
- <p class="hint"><span id="loCatalog">Checking game files…</span> · Exact size only. Empty groups are skipped.</p></div>
+ <p class="hint"><button id="loInventory">Inspect equipment…</button> <span id="loCatalog">Checking game files…</span> · Exact size only. Empty groups are skipped.</p></div>
  <div id="loStatus" role="status"></div><footer><span>Ship assembly exports all variants. The selected one flies first.</span><button id="loCancel">Cancel</button><button class="primary" id="loApply">Apply</button></footer>`;
   document.body.append(d);
   const get = <T extends HTMLElement = HTMLElement>(id: string) => d.querySelector<T>('#lo' + id)!;
@@ -27,6 +29,8 @@ export function openLoadouts(p: Project, apply: (v: Variants) => void, mods = fa
     list = get<HTMLSelectElement>('List');
   const a = () => v.entries[v.active];
   let available = new Set(Object.keys(equipment));
+  get('Fire').onclick = () => diagnostics(p, a());
+  get('Inventory').onclick = () => inspectInventory(d, available);
   const deck = loadout(p);
   const budget = get<HTMLSelectElement>('Budget'),
     limit = get<HTMLInputElement>('Limit');
@@ -247,6 +251,9 @@ export function openLoadouts(p: Project, apply: (v: Variants) => void, mods = fa
   render();
   d.showModal();
   list.focus();
+  if (view === 'firingCheck') {
+    get('Fire').click();
+  }
   if (mods) {
     get<HTMLDetailsElement>('Mods').open = true;
     get('Mods').querySelector('summary')!.focus();
@@ -256,6 +263,9 @@ export function openLoadouts(p: Project, apply: (v: Variants) => void, mods = fa
   const scan = window.desktop?.equipmentIndex?.();
   if (!scan) {
     offline();
+    if (view === 'inventoryCheck') {
+      get('Inventory').click();
+    }
   } else {
     scan
       .then((ids) => {
@@ -274,6 +284,11 @@ export function openLoadouts(p: Project, apply: (v: Variants) => void, mods = fa
           status();
         }
       })
-      .catch(offline);
+      .catch(offline)
+      .finally(() => {
+        if (view === 'inventoryCheck' && d.open) {
+          get('Inventory').click();
+        }
+      });
   }
 }

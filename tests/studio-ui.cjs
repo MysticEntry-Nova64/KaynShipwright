@@ -122,7 +122,7 @@ const { fileAction } = require('./studio-test-helpers.cjs');
     await page.locator('#reviewExport').click();
     await page.locator('#exportReviewDialog').waitFor();
     assert.match(await page.locator('#exportReviewSummary').textContent(), /23 weapon mounts/);
-    await page.locator('#exportReviewFormat').selectOption('ship');
+    await page.locator('#exportReviewFormat [value=ship]').click();
     const ship = path.join(out, 'review-export.ship');
     await app.evaluate(
       ({ dialog }, filePath) => (dialog.showSaveDialog = async () => ({ canceled: false, filePath })),

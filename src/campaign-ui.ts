@@ -128,7 +128,7 @@ export function attachCampaign(
     const comparing = hold && l === intactIndex && r === intactIndex + 1;
     if (comparing) {
       info.textContent =
-        'Trip checks use refillable capacity. Excess fuel stays aboard until used. Repairs restore space only.';
+        'Trip checks use refillable capacity. Check excess fuel after damage. Repairs restore tank space only.';
     }
     const add = (name: string, x: string, y: string, warn = false) => {
       const tr = body.insertRow(),
@@ -259,7 +259,7 @@ export function attachCampaign(
       'RC10 test · Kestrel lost 12 readiness points and recovered at 5 per day. Efficiency Overhaul raised the measured rate to 7.5. Other hulls are estimates.',
       'Scenarios are temporary. Match baseline follows the right selection. Parentheses show changes against the right ship’s own base. Effects assume standard military hulls. Game references stay on the left. Only the selected effect is modeled. No fitting or compatibility check.',
       'Readiness starts at 70%. Deployments start on day zero at equal intervals. Low is the lowest post-deployment value. End includes the last recovery interval. This is a planning check, not an eligibility guarantee.',
-      'Repair supplies are an extra reserve for each ship, included once in the total. Terrain events and damage are not predicted.',
+      'Repair supplies are a one-time reserve per ship. Readiness recovery and section repairs run on separate timelines. A section can return before full health. The fleet repair estimate may understate the time to restore a section. Terrain and damage costs are not predicted.',
       'Fuel uses straight-line hyperspace distance × base fuel per light-year. A shortfall is the extra fuel beyond one tank.',
       'Maintenance uses a 30-day month. Each deployment budgets one base recovery. Actual readiness loss can exceed this. Max upkeep days uses remaining cargo after other goods and deployment reserves. Cargo reserves whole supplies. Damage repairs and emergency travel are extra.',
       'Readiness recovery divides deployment loss by daily recovery. Crew shortages and overloads can affect actual performance. Fleet burn shows the slower base limit.',

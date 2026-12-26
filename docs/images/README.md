@@ -1,5 +1,5 @@
-# Shipwright 2.4.5 screenshots
+# Shipwright screenshots
 
-The [workspace](shipwright-2.4.5.png), [project explorer](explorer-2.4.5.png), [installation guide](oops-2.4.5.png) and [weapon bank preview](weapon-bank-2.4.5.png) show the packaged Windows editor with sample designs. See the [application guide](../../README.md) for the corresponding workflows.
+[Workspace](workspace-2.5.0.png) · [Installation guide](oops-2.5.0.png) · [Export](export-2.5.0.png)
 
-The screenshots do not grant any additional rights to the artwork. See the [license and artwork notes](../../README.md#license-and-artwork).
+Captured from the signed 2.5.0 Windows build using Verdant. Earlier images remain historical. See [artwork terms](../../README.md#license-and-artwork).

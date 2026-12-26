@@ -20,7 +20,9 @@ module.exports = async ({ p, q, key, shot, size, focus }) => {
       assert.equal(Number(await badge.textContent()), n);
       assert.equal(await q('#checks .' + name).count(), n);
     }
-    assert.equal(await q('#export').isDisabled(), !!e);
+    await q('#reviewExport').click();
+    assert.equal((await q('#exportReviewContinue').innerText()).includes('Resolve errors'), !!e);
+    await q('#exportReviewClose').click();
   }
   await shot('Expanded');
   await size(1080, 720);

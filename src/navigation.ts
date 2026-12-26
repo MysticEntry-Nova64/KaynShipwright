@@ -38,9 +38,10 @@ type Host = {
   statisticsView?: () => void;
   campaignView?: () => void;
   performanceView?: () => void;
-  loadouts?: (mods?: boolean) => void;
+  loadouts?: (mods?: boolean, view?: string) => void;
   systems?: (initial: string) => void;
   ids: () => string[];
+  runFile: (id: string) => void;
   select: (id: string) => void;
   reveal: () => void;
   engine: (index: number) => void;
@@ -73,6 +74,10 @@ export function createNavigation(host: Host) {
       return;
     }
     const { id, tool, objectId } = action;
+    if (action.area === 'Files') {
+      get('findAction').focus();
+      return host.runFile(id);
+    }
     if (objectId !== undefined && !host.ids().includes(objectId)) {
       return;
     }
@@ -100,9 +105,9 @@ export function createNavigation(host: Host) {
       get('findAction').focus();
       return host.performanceView?.();
     }
-    if (id === 'loadouts' || id === 'hullmods') {
+    if (['loadouts', 'hullmods', 'inventoryCheck', 'firingCheck'].includes(id)) {
       get('findAction').focus();
-      return host.loadouts?.(id === 'hullmods');
+      return host.loadouts?.(id === 'hullmods', id);
     }
     if (id === 'systemIndex' || id === 'skimmerInfo' || id === 'lidarInfo' || id === 'flakInfo') {
       get('findAction').focus();

@@ -1,3 +1,4 @@
+import { fittedStats } from './fitted-effects.ts';
 import { baseline, rank, templates, classes, profile } from './statistics.ts';
 import type { Project } from './core.ts';
 import { effectiveShield, unfoldSeconds } from './effective-shield.ts';
@@ -36,6 +37,7 @@ export function performanceFor(shipProject: Project, shipVariants: Variants, ref
           ]
         : [],
     );
+  const bonuses = fittedStats(mods, rank(comparisonProject));
   const aux = mods.has('auxiliarythrusters'),
     turn = +baseStats['max turn rate'] * (aux ? 1.5 : 1);
   const shield = effectiveShield(
@@ -48,10 +50,15 @@ export function performanceFor(shipProject: Project, shipVariants: Variants, ref
   const fitted = selectedVariant ? reviewFits(comparisonProject, selectedVariant) : undefined;
   return {
     mass: +baseStats.mass,
+    weaponTurn: bonuses.turn,
+    peakTime: bonuses.peak,
+    crDecay: bonuses.decay,
+    missileSpeed: bonuses.missileSpeed,
+    missileDamage: bonuses.missileDamage,
     decel: +baseStats.deceleration * (aux ? 1.5 : 1),
     eff: comparisonProject.defense?.efficiency,
     upkeep: comparisonProject.defense
-      ? +baseStats['flux dissipation'] * comparisonProject.defense.upkeep
+      ? +baseStats['flux dissipation'] * comparisonProject.defense.upkeep * bonuses.upkeep
       : undefined,
     cargo: +baseStats.cargo,
     fuel: +baseStats.fuel,
@@ -65,17 +72,19 @@ export function performanceFor(shipProject: Project, shipVariants: Variants, ref
         Math.max(
           ...shipVariants.entries.map((candidate) => reviewFits(comparisonProject, candidate).op),
         )),
-    hp: +baseStats.hitpoints * (mods.has('reinforcedhull') ? 1.4 : 1),
+    hp: +baseStats.hitpoints * ((mods.has('reinforcedhull') ? 1.4 : 1) + bonuses.extraHull),
     armor:
-      +baseStats['armor rating'] +
-      (mods.has('heavyarmor') ? [150, 300, 400, 500][rank(comparisonProject)] : 0),
-    speed: +baseStats['max speed'],
+      (+baseStats['armor rating'] +
+        (mods.has('heavyarmor') ? [150, 300, 400, 500][rank(comparisonProject)] : 0)) *
+      bonuses.armor,
+    speed: +baseStats['max speed'] + bonuses.speed,
     acceleration: +baseStats.acceleration * (aux ? 2 : 1),
     turn,
     zero: turn + 10,
     turnAccel: +baseStats['turn acceleration'] * (aux ? 2 : 1),
-    flux: +baseStats['max flux'] + (selectedVariant?.capacitors ?? 0) * 200,
-    dissipation: +baseStats['flux dissipation'] + (selectedVariant?.vents ?? 0) * 10,
+    flux: bonuses.capacity + +baseStats['max flux'] + (selectedVariant?.capacitors ?? 0) * 200,
+    dissipation:
+      bonuses.dissipation + +baseStats['flux dissipation'] + (selectedVariant?.vents ?? 0) * 10,
     type: error ? 'Check defense' : (shield?.type ?? 'None'),
     arc: error ? undefined : shield?.arc,
     damage: error ? undefined : shield?.damage,
@@ -109,7 +118,12 @@ export const metrics: [keyof Stats, string, string][] = [
   ['mass', 'Mass', ''],
   ['decel', 'Deceleration', ''],
   ['eff', 'Shield base efficiency', ''],
-  ['upkeep', 'Base shield upkeep', ' /s'],
+  ['upkeep', 'Shield upkeep', ' /s'],
+  ['weaponTurn', 'Weapon turn rate', '×'],
+  ['peakTime', 'Peak duration', '×'],
+  ['crDecay', 'Readiness decay', '×'],
+  ['missileSpeed', 'Missile speed', '×'],
+  ['missileDamage', 'Damage to missiles', '×'],
   ['crew', 'Minimum crew', ''],
   ['cargo', 'Cargo', ''],
   ['fuel', 'Fuel', ''],

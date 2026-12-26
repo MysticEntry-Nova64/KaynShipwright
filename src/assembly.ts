@@ -1,8 +1,11 @@
+import { previewDebris } from './wreck-preview';
+import { sectionPath } from './section-path';
+import { editable } from './loadouts';
 import { effectFrames } from './effect-frames';
 import { takeSelectedFile } from './file-selection.ts';
 import { assemblyView } from './assembly-view';
 import { assemblyGrid } from './assembly-grid';
-import { inspectSections } from './topology';
+import { shape, inspectSections } from './topology';
 import { trials } from './trial-examples';
 import { limits, durability } from './durability';
 import { componentBudget, nextContributor } from './component-budget';
@@ -58,6 +61,7 @@ const html = `
 <div class="as-row"><label for="as-list">Sections</label><button id="as-add">+ Attach project</button></div>
 <input id="as-search" aria-label="Filter sections" placeholder="Find section or group">
 <select id="as-list" size="4"></select>
+<details id="as-rays"><summary>Firing path · Assembly</summary><label>Source<select id="as-origin"></select></label><label>Detached sections<select id="as-wreck"><option value="cleared">Cleared</option><option value="wreck">Wreck at last position</option><option value="shift">Move wreck preview</option></select><div id="as-drift" hidden><label>Right · units<input type="number" id="as-dx" value="0" min="-50000" max="50000"></label><label>Forward · units<input type="number" id="as-dy" value="0" min="-50000" max="50000"></label><label>Rotation · °<input type="number" id="as-spin" value="0" min="-360" max="360"></label></div></label><label>Mount axis<select id="as-axis"></select></label><label>Distance from mount<input type="number" min="1" max="50000" value="700" id="as-distance"></label><p id="as-cross" role="status"></p><p>Design insight · If this section is destroyed, wreckage may intercept shots until it moves clear. This preview uses the section outline. Actual fragments can split and drift.</p></details>
 <details id="as-library"><summary>Component library</summary>
 <div class="as-row"><button id="as-templateSave" title="Save this section or its named group as an assembly copy">Save template</button></div><p>Templates include the base hull. Import sections skips the base. Named groups save together. Imported sections have no allocated shares.</p>
 <details><summary>Combat properties</summary><div class="as-row"><label>Hull HP<input type="number" id="as-integrity"></label><label>Armor<input type="number" id="as-plating"></label></div><p>Hull HP limits structural damage. Armor absorbs incoming hits. These apply only to this section.</p><div class="as-row" id="as-energy"><label>Base flux<input type="number" id="as-fluxPool"></label><label>Dissipation / s<input type="number" id="as-cooling"></label></div><p id="as-armament"></p></details>
@@ -105,7 +109,7 @@ const html = `
 <p>Zero stops firing. A linked backup must survive to provide reserve damage. Without a link the main hull supplies it. Applies at impact, before armor. Final hull damage can differ.</p>
 </details><p id="as-floor"></p><p id="as-surge" class="warn" hidden>Loss of flux capacity can overload the ship if current flux exceeds the new limit.</p></details>
 <p id="as-linkInfo"></p><strong id="as-effective" role="status"></strong>
-<label class="as-check"><input id="as-simLoss" type="checkbox"> Preview loss of this section</label>
+
 <p>Preview only. The exported ship starts intact. Shares return when a repaired section rejoins combat.</p>
 </details><details id="as-function"><summary>Section capabilities</summary>
 <label for="as-cargo">Cargo storage · units</label>
@@ -123,7 +127,7 @@ const html = `
 </details><div class="as-line"></div>
 <div class="as-row"><label for="as-hp">Preview health</label><output id="as-health"></output></div>
 <input id="as-hp" type="range" min="0" max="100" step="1" value="100">
-<label class="as-check"><input id="as-gone" type="checkbox"> Show detached</label>
+<label class="as-check"><input id="as-gone" type="checkbox"> Preview detached section</label>
 <button id="as-restore">Restore preview</button></fieldset>
 <label class="as-check"><input id="as-fx" type="checkbox"> Include smoke, sparks &amp; fire</label>
 <label class="as-check"><input id="as-mission" type="checkbox"> Include a flight mission</label>
@@ -356,6 +360,10 @@ export function installAssembly(read: () => Project, documents: () => Project[] 
     return design.parts.find((p) => p.key === key);
   }
   function resetPreview() {
+    wreck.value = 'cleared';
+    for (const id of ['dx', 'dy', 'spin']) {
+      field(id).value = '0';
+    }
     missing.clear();
     field('hp').value = '100';
     field('gone').checked = false;
@@ -488,6 +496,17 @@ export function installAssembly(read: () => Project, documents: () => Project[] 
     }
     c.restore();
   }
+  const rays = el<HTMLDetailsElement>('rays'),
+    axis = el<HTMLSelectElement>('axis');
+  rays.ontoggle = () => draw();
+  const origin = el<HTMLSelectElement>('origin'),
+    wreck = el<HTMLSelectElement>('wreck');
+  origin.onchange = wreck.onchange = axis.onchange = () => draw();
+  const driftFields = ['dx', 'dy', 'spin'].map((id) => field(id));
+  for (const input of driftFields) {
+    input.oninput = () => draw();
+  }
+  field('distance').oninput = () => draw();
   function draw() {
     clearModelDrawing();
     paintFrame();
@@ -502,7 +521,7 @@ export function installAssembly(read: () => Project, documents: () => Project[] 
     grid.paint(c, w, h);
     const health = Number(field('hp').value),
       gone = field('gone').checked || health === 0;
-    field('simLoss').checked = gone;
+
     const healthLabel = gone ? 'Detached' : health + '%';
     if (el('health').textContent !== healthLabel) {
       el('health').textContent = healthLabel;
@@ -708,6 +727,133 @@ export function installAssembly(read: () => Project, documents: () => Project[] 
         el('effective').textContent = (e as Error).message;
       }
     }
+    if (rays.open) {
+      const priorKey = origin.value;
+      const sources = [
+        { key: 0, name: 'Parent hull' },
+        ...design.parts.map((p) => ({
+          key: p.key,
+          name: '#' + p.key + ' · ' + p.project.hull.hullName,
+        })),
+      ];
+      if (
+        sources.length !== origin.length ||
+        sources.some(
+          (item, index) =>
+            String(item.key) !== origin.options[index].value || item.name !== origin.options[index].text,
+        )
+      ) {
+        origin.replaceChildren(...sources.map((item) => new Option(item.name, String(item.key))));
+        if (sources.some((item) => String(item.key) === priorKey)) {
+          origin.value = priorKey;
+        }
+      }
+      const source = design.parts.find((p) => p.key === Number(origin.value));
+      const lost = source && missing.has(source.key);
+      const slots = lost ? [] : editable(source?.project ?? design.base);
+      if (
+        axis.length !== slots.length ||
+        slots.some((slot, index) => slot.id !== axis.options[index].value)
+      ) {
+        const prior = axis.value;
+        axis.replaceChildren(...slots.map((slot) => new Option(slot.id, slot.id)));
+        if (slots.some((slot) => slot.id === prior)) {
+          axis.value = prior;
+        }
+      }
+      const slot = slots[axis.selectedIndex],
+        distance = field('distance');
+      let summary = slot
+        ? 'Enter 1–50,000 whole units.'
+        : lost
+          ? 'Source detached · choose an attached section.'
+          : 'No editable weapon mounts.';
+      const moving = wreck.value === 'shift';
+      el('drift').hidden = !moving;
+      const valid = !moving || driftFields.every((input) => input.value && input.checkValidity());
+      if (!valid) {
+        summary = 'Enter a valid displacement and rotation.';
+      }
+      if (valid && slot && distance.value && distance.checkValidity()) {
+        const absent = new Set(missing);
+        if (gone) {
+          absent.add(key);
+        }
+        const parts = moving
+          ? previewDebris(
+              design.parts,
+              absent,
+              field('dx').valueAsNumber,
+              field('dy').valueAsNumber,
+              field('spin').valueAsNumber,
+            )
+          : design.parts;
+        const { start, end, crossed, unknown } = sectionPath(
+          slot,
+          source ? [{ key: 0, x: 0, y: 0, project: design.base }, ...parts] : parts,
+          wreck.value !== 'cleared' ? new Set() : absent,
+          distance.valueAsNumber,
+          source,
+        );
+        summary =
+          (crossed.length
+            ? 'Crosses ' +
+              crossed
+                .map((id) =>
+                  id === 0
+                    ? 'parent hull'
+                    : (absent.has(id)
+                        ? 'possible wreck #'
+                        : id === key && health < 100
+                          ? 'damaged section #'
+                          : 'section #') + id,
+                )
+                .join(', ') +
+              '.'
+            : 'No known crossing.') + (unknown.length ? ' Missing outlines: ' + unknown.join(', ') : '');
+        c.save();
+        c.translate(view.x, view.y);
+        if (moving && !absent.size) {
+          summary = 'Use Preview detached section to test wreck movement.';
+        } else if (crossed.some((id) => absent.has(id))) {
+          summary = 'Possible obstruction after destruction · ' + summary;
+        }
+        if (wreck.value !== 'cleared') {
+          c.save();
+          c.setLineDash([3, 5]);
+          c.strokeStyle = '#90d8ff';
+          c.fillStyle = '#90d8ff21';
+          for (const part of parts) {
+            if (!absent.has(part.key)) {
+              continue;
+            }
+            const { outline } = shape(part);
+            if (outline.length < 3) {
+              continue;
+            }
+            c.beginPath();
+            for (const [x, y] of outline) {
+              c.lineTo(x * scale, y * scale);
+            }
+            c.closePath();
+            c.fill();
+            c.stroke();
+          }
+          c.restore();
+        }
+        c.strokeStyle = crossed.length ? '#90d8ff' : '#90e9db';
+        c.setLineDash([6, 3]);
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(start[0] * scale, start[1] * scale);
+        c.lineTo(end[0] * scale, end[1] * scale);
+        c.stroke();
+        c.restore();
+      }
+      if (el('cross').textContent !== summary) {
+        el('cross').textContent = summary;
+      }
+    }
     if (el<HTMLDetailsElement>('inspect').open) {
       inspect();
     }
@@ -808,10 +954,6 @@ export function installAssembly(read: () => Project, documents: () => Project[] 
       fit();
       draw();
     }
-  };
-  field('simLoss').onchange = () => {
-    field('gone').checked = field('simLoss').checked;
-    field('gone').dispatchEvent(new Event('change'));
   };
   for (const name of ['arcShare', 'powerShare', 'capacityShare', 'gunShare'] as const) {
     field(name).onchange = () => {
@@ -1131,6 +1273,8 @@ export function installAssembly(read: () => Project, documents: () => Project[] 
       remember();
     }
     view.reset();
+    origin.replaceChildren();
+    wreck.value = 'cleared';
     design = d;
     field('search').value = '';
     field('aboard').value = field('load').value = '0';

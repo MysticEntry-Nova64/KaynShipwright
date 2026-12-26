@@ -1,3 +1,4 @@
+import { fittedEffects } from './fitted-effects.ts';
 import { costFor } from './statistics.ts';
 import type { Project } from './core.ts';
 import { stockMods } from './stock-mods.ts';
@@ -5,6 +6,7 @@ import type { Variants, Preset } from './loadouts.ts';
 import { shieldMods } from './shield-mods.ts';
 const effects = new Map<string, string>([
   ...shieldMods,
+  ...fittedEffects,
   ['heavyarmor', 'Adds armor to the hull.'],
   ['reinforcedhull', 'Increases hull integrity.'],
   ['auxiliarythrusters', 'Improves maneuverability.'],
@@ -38,6 +40,9 @@ export function modIssue(v: Variants) {
       for (const id of ids) {
         if (!supportedMods.some((m) => m.id === id)) {
           return 'Unsupported hull modification. Check Loadouts.';
+        }
+        if (fittedEffects.has(id) && ids !== a.hullMods) {
+          return 'Use fitted installation for this hull modification.';
         }
         if (ids === a.sMods && (!shieldMods.has(id) || ids.length > 1)) {
           return 'Use one verified shield S-mod per variant in this Lab.';

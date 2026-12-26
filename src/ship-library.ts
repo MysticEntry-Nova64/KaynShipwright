@@ -1,3 +1,4 @@
+import { previewStatus } from './preview-status.ts';
 import { type Project, clone, validate } from './core';
 
 import type { SourceSummary } from './desktop-api';
@@ -108,11 +109,7 @@ export function installShipLibrary(host: Host) {
               return;
             }
             img.hidden = false;
-            message(
-              result.issues.length
-                ? 'Preview available. Editing requires resolving: ' + result.issues.join(' ')
-                : 'Ready to add an independent copy to your library.',
-            );
+            message(previewStatus(result.issues));
           } catch (e) {
             if (generation !== previewGeneration || !dialog.open) {
               return;

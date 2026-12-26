@@ -1,3 +1,4 @@
+import { rowTransfer } from './row-transfer';
 import { replaceList } from './row-batch';
 import type { Project } from './core';
 
@@ -10,6 +11,7 @@ export function mountRows(list: HTMLElement, select: (id: string) => void) {
   let initialized = false;
   let deferred = false;
   let choices: string[] = [];
+  const transfer = rowTransfer<HTMLButtonElement>();
   const rows: HTMLButtonElement[] = [];
   list.addEventListener('click', (e) => {
     const row =
@@ -48,6 +50,7 @@ export function mountRows(list: HTMLElement, select: (id: string) => void) {
     const former = previousSelection;
     previousSelection = selected;
     if (defer && !deferred) {
+      transfer.clear();
       rows.length = 0;
       choices = [];
       list.replaceChildren();
@@ -84,14 +87,27 @@ export function mountRows(list: HTMLElement, select: (id: string) => void) {
     if (rows.length !== slots.length) {
       changed = true;
       const retained = Math.min(rows.length, slots.length);
+      transfer.offer(rows, retained);
       rows.length = retained;
       for (let index = retained; index < slots.length; index++) {
+        const recycled = transfer.take(index);
+        if (recycled) {
+          if (recycled.hidden) {
+            recycled.hidden = false;
+          }
+          recycled.removeAttribute('data-grouped');
+          rows.push(recycled);
+          continue;
+        }
         const { id } = slots[index];
         const row = document.createElement('button');
         row.type = 'button';
         row.dataset.mountId = id;
         row.append(id, document.createElement('small'));
         rows.push(row);
+      }
+      if (slots.length > retained) {
+        transfer.clear();
       }
       replaceList(list, rows, retained);
     }

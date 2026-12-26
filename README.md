@@ -4,30 +4,32 @@
 
 **Build the layout. Keep your place. Review the export.**
 
-Offline Starsector hull-layout editor · Windows x64 · **2.4.5**
+Offline Starsector hull-layout editor · Windows x64 · **2.5.0**
 
-**[Download Windows x64](https://github.com/MysticEntry-Nova64/KaynShipwright/releases/download/v2.4.5/Kayn-Shipwright-2.4.5-win-x64.zip)** · [Quick start](#start-building) · [Code map](docs/code-map.md) · [Release history](docs/releases.md)
+[Quick start](#start-building) · [Code map](docs/code-map.md) · [Release history](docs/releases.md)
 
 </div>
 
-![Verdant in the Graphite workspace](docs/images/shipwright-2.4.5.png)
+![Verdant in the Graphite workspace](docs/images/workspace-2.5.0.png)
 
-**[What's new in 2.4.5](docs/release-2.4.5.md)** · [Build from source](#tested-source) · [Verification](docs/verification.md)
+**[What's new in 2.5.0](docs/release-2.5.0.md)** · [Build from source](#tested-source) · [Verification](docs/verification.md)
 
-The Windows executable uses a self-signed Kayn.Corp certificate. Windows may show an unknown publisher. Compare the ZIP with the [published checksum](https://github.com/MysticEntry-Nova64/KaynShipwright/releases/download/v2.4.5/Kayn-Shipwright-2.4.5-win-x64.zip.sha256) before extracting it.
+The [Windows ZIP](https://github.com/MysticEntry-Nova64/KaynShipwright/releases) includes a self-signed Kayn.Corp executable. Windows may show an unknown publisher. [Check the download](docs/verification.md) before opening it.
 
 ## Start building
 
-1. Get the **Windows x64 ZIP** from [GitHub Releases](https://github.com/MysticEntry-Nova64/KaynShipwright/releases). Extract the entire folder and run **Kayn Shipwright.exe**. Keep the files together. For development, follow the [source instructions](#tested-source).
+1. Extract the entire Windows x64 ZIP and start **Kayn Shipwright.exe**. Keep the files together. For development, follow the [source instructions](#tested-source).
 2. Use **Open / import** to open a project, import a PNG, browse Starsector ships, or load the example. PNG batches can be dropped anywhere in the window.
 3. Select a mount or choose **Weapons**, **Engines**, **Shield**, or **Collision bounds**. Edit with handles or exact fields. Undo and Redo track completed edits.
-4. **Save project** keeps an editable `.shipwright.json` with its embedded sprite. **Review export** checks the chosen scope and format before the destination step.
+4. **Save project** keeps an editable `.shipwright.json` with its embedded sprite. **Export** checks the chosen scope and format before the destination step. Use the arrow beside Save project for Save as, Save selected or Save all projects.
 
 Game files are read-only import sources. New copies keep their own IDs. A design package still needs gameplay stats, variants, mod metadata and game testing before release as a mod.
 
 ## Choose the right design
 
 Search the current folder and sort beside the Compact or Details selector. Select a project to check its sprite, hull ID and dimensions before opening it. Use **Windows dialog…** for the native picker.
+
+*Earlier example from 2.4.5*
 
 ![Open project with a Verdant preview and the sort and view controls](docs/images/explorer-2.4.5.png)
 
@@ -36,18 +38,20 @@ Search the current folder and sort beside the Compact or Details selector. Selec
 
 Choose the installation folder containing `starsector-core`. **Not now** lets you continue with the example. If detection still fails, Shipwright will ask again at startup.
 
-![Installation folder choices](docs/images/oops-2.4.5.png)
+![Installation folder choices](docs/images/oops-2.5.0.png)
 </details>
 
 ## Design for damage
 
 Use **Ctrl + F** to find **Ship assembly**. Select a section and open **Parent support → Reactor, weapons & backup → Weapon bank**. Assign a main-hull Light Autocannon fitted in every loadout. Set its remaining damage after section loss, then preview losing the controller and its backup. Zero stops firing. Armor affects the final damage.
 
+*Earlier example from 2.4.5*
+
 ![A missing port section with 45% reserve and the starboard gun at full power](docs/images/weapon-bank-2.4.5.png)
 
 ## Select overlapping mounts
 
-A numbered circle groups nearby markers. Open it to choose the exact mount. Use the arrow keys to highlight an entry, **Enter** to select it or **Esc** to dismiss the list. Adjust the firing arc in the inspector. Version 2.4.5 reuses unchanged marker positions during edits, so a crowded layout needs less repeated work.
+A numbered circle groups nearby markers. Open it to choose the exact mount. Use the arrow keys to highlight an entry, **Enter** to select it or **Esc** to dismiss the list. Adjust the firing arc in the inspector. Shipwright reuses unchanged marker positions during edits, so a crowded layout needs less repeated work.
 
 ## Find your way around
 
@@ -70,7 +74,7 @@ Design packages contain editable projects, `.ship` layouts, sprites, labeled pre
 
 ### Tested source
 
-Run these commands from the 2.4.5 checkout. See [verification](docs/verification.md) for packaged checks and limits.
+Run these commands from the 2.5.0 checkout. See [verification](docs/verification.md) for packaged checks and limits.
 
 Use a Node runtime that supports direct TypeScript execution. This version was tested on Windows x64 with Node 26.15.0 and npm 12.2.3. Dependencies are pinned in `package-lock.json`.
 
@@ -92,7 +96,7 @@ npm run package
 For an isolated verification of the portable build, run these commands from the checkout root. An empty installation list exercises the dimensions-only comparison. To also check locally installed reference sprites, use a fresh profile and set `SHIPWRIGHT_LOCATION_CANDIDATES` to a JSON array containing the game installation folder.
 
 ```powershell
-$env:SHIPWRIGHT_EXECUTABLE = (Resolve-Path 'release-v2.4.5/portable/Kayn Shipwright-win32-x64/Kayn Shipwright.exe').Path
+$env:SHIPWRIGHT_EXECUTABLE = (Resolve-Path 'release-v2.5.0/portable/Kayn Shipwright-win32-x64/Kayn Shipwright.exe').Path
 $env:SHIPWRIGHT_USER_DATA = Join-Path ([IO.Path]::GetTempPath()) ('shipwright-check-' + [guid]::NewGuid())
 $env:SHIPWRIGHT_TEST_HIDDEN = '1'
 $env:SHIPWRIGHT_LOCATION_CANDIDATES = '[]'

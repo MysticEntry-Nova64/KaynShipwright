@@ -1,4 +1,5 @@
 import type { Project, Slot } from './core.ts';
+import { targetingConflict } from './fitted-effects.ts';
 import { equipment } from './equipment.ts';
 import { catalog } from './wing-catalog.ts';
 import { known, loadout } from './wings.ts';
@@ -188,6 +189,16 @@ export function issue(p: Project, v: Variants) {
       return 'Give each loadout a different name.';
     }
     names.add(key);
+    for (const id of a.hullMods ?? []) {
+      const conflict = targetingConflict(p.hull, id, [
+        ...(a.hullMods ?? []),
+        ...(v.builtIns ?? []),
+        ...(a.permaMods ?? []),
+      ]);
+      if (conflict) {
+        return conflict;
+      }
+    }
     const { op, errors } = reviewFits(p, a);
     if (v.budget !== undefined && op > v.budget) {
       return (

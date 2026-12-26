@@ -12,6 +12,7 @@ export function choosePackageMetadata(
   defaultName: string,
   all = false,
   key = defaultName,
+  count = 1,
 ): Promise<PackageMetadata | false> {
   const dialog = document.getElementById('packageDialog') as HTMLDialogElement;
   if (dialog.open) {
@@ -27,7 +28,10 @@ export function choosePackageMetadata(
   name.value = saved?.name || defaultName;
   version.value = saved?.version || '1.0.0';
   document.getElementById('packageScope')!.textContent = all
-    ? 'Combine every open ship into one design pack.'
+    ? 'Export ' +
+      count +
+      (count === 1 ? ' selected design' : ' selected designs') +
+      ' in one design pack.'
     : 'Export the selected ship as a design pack.';
   dialog.returnValue = '';
   dialog.showModal();

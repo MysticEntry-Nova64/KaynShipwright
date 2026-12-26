@@ -10,7 +10,7 @@ function movedIdentity(stamp) {
   const [device, inode, , modified, digest] = stamp.split('/');
   return [device, inode, modified, digest].join('/');
 }
-async function publish(temporary, file, expected, inspect) {
+async function publish(temporary, file, expected, inspect, bytes) {
   if (expected === null) {
     await fs.link(temporary, file);
     return;
@@ -35,8 +35,13 @@ async function publish(temporary, file, expected, inspect) {
     if (movedIdentity(await inspect(previous)) !== movedIdentity(expected)) {
       throw Error('Another writer changed this file. Review it again.');
     }
+    // After publication both paths reference one file. Compare against the original buffer.
+    const staged = await fs.readFile(temporary);
+    if (bytes && !staged.equals(bytes)) {
+      throw Error('Staged document changed. Save again.');
+    }
+    const payload = bytes ?? staged;
     await fs.link(temporary, file);
-    const payload = await fs.readFile(temporary);
     const now = await fs.readFile(file);
     if (
       !now.equals(payload) ||

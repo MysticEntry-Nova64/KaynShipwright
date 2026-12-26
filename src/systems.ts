@@ -2,6 +2,10 @@ import type { Project } from './core.ts';
 export const cloakHint =
   'Temporarily shifts the ship into phase space, allowing attacks to pass through it. High hard flux can restrict movement through other ships.';
 export const systems = {
+  ammofeed: [
+    'Accelerated Ammo Feeder',
+    'At full effect, doubles ballistic rate of fire and halves ballistic flux per shot. Energy and missile weapons do not receive this boost.',
+  ],
   lidararray: [
     'Lidar Array',
     'Rotating dishes signal activation. Eligible non-beam hardpoints gain range and fire faster. Turrets and beams stand down during activation.',

@@ -1,4 +1,4 @@
-// Per canvas, one frame of drawing state. Never retain projects, image bytes or handlers.
+import { markerTransfer } from './marker-transfer.ts';
 import { Parts } from './svg-patch.ts';
 type Attrs = Record<string, unknown>;
 type Entry = { node: SVGElement; stamp: string };
@@ -12,7 +12,13 @@ export class CanvasFrame {
   private next = new Map<string, Entry>();
   private serial = 0;
   parts?: Parts;
-  begin(reset: boolean) {
+  private handoff = markerTransfer();
+  private dense = false;
+  begin(reset: boolean, dense = false) {
+    if (this.dense && !dense) {
+      this.handoff.offer(this.prior);
+    }
+    this.dense = dense;
     if (reset) {
       this.prior.clear();
     }
@@ -31,6 +37,13 @@ export class CanvasFrame {
       return undefined;
     }
     const old = this.prior.get(k);
+    if (!old && this.dense) {
+      const recycled = this.handoff.take(k, stamp);
+      if (recycled) {
+        this.next.set(k, recycled);
+        return recycled.node;
+      }
+    }
     if (!old || old.stamp !== stamp || old.node.parentNode !== this.root) {
       return undefined;
     }
@@ -82,6 +95,9 @@ export class CanvasFrame {
       if (!this.next.has(key)) {
         e.node.remove();
       }
+    }
+    if (this.dense) {
+      this.handoff.clear();
     }
     let cursor = image.nextSibling;
     for (const { node } of this.next.values()) {

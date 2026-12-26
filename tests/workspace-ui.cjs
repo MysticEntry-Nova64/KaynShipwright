@@ -165,7 +165,8 @@ const electron =
       'Export All creates one inspectable design pack with 3 ships and does not clear unsaved work',
     );
     await fileAction(page, '#exportShipsAll');
-    await page.waitForFunction(() => !document.getElementById('exportShipsAll').disabled);
+    // The live report and disk content prove completion of the dispatched command.
+    await page.locator('#exportReviewDialog').waitFor({ state: 'hidden' });
     await page.locator('#batchReport').filter({ hasText: '3 exported, 0 failed' }).waitFor();
     assert.equal(
       JSON.parse(await fs.readFile(path.join(batch, 'automatic.ship'), 'utf8')).hullName,

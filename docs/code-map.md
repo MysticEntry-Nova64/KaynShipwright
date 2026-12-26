@@ -1,6 +1,12 @@
 # Code map: functions, triggers and ownership
 
-## 2.4.5 entry points
+## 2.5.0 entry points
+
+- [Selection](../src/file-selection.ts) handles project scope. File actions must operate on the chosen designs even when a different ship has focus.
+- [Firing diagnostics](../src/firing.ts) feed the [inspector](../src/firing-ui.ts). Keep the [path model](../src/path-model.ts) and [canvas presentation](../src/path-canvas.ts) separate. Geometry alone cannot establish what an AI pilot will do.
+- [Campaign interface](../src/campaign-ui.ts) explains the limits of repair estimates. A missing section and a ship below full hull health can recover at different times.
+
+## Rendering and file operations
 
 - [Marker construction](../src/marker-build.ts) and [label interaction](../src/labels.ts) distinguish a move inside one marker from a change of target.
 - [Badge layout](../src/badge-layout.ts) retains one frame of numeric geometry. It checks old and new obstacle positions and constructs the search grid on demand. [Badge rendering](../src/badge-renderer.ts) updates visuals. [Selection](../src/precision-ui.ts) uses the current group membership.
@@ -71,7 +77,7 @@
 
 1. **Drag → edit:** canvas pointer-down → tool candidate + `GestureController.begin` → pointer move → pointer-up/`finish` → validate/commit → revision/history → redraw/recovery debounce. Cancel restores without adding history.
 2. **Save during a drag:** finish gesture → capture project and save ticket → native chooser → `saveFile` staging/readback/publication → `finishSave(ticket)` on its owning document. A later edit stays dirty.
-3. **Review export:** `reviewExport` → `reviewState` for current/all scope → existing export button → gesture settlement/snapshot → package metadata if needed → native destination → preflight/stage/readback/publication. Export does not mark a project saved.
+3. **Export** opens the scope and output controls. Current, selected and all use the same validation and destination protections. Export leaves unsaved edits unchanged.
 4. **Recovery:** debounce → cloned workspace → coalescing writer → bridge → serialized store write. Close with recovery flushes the final snapshot before `prepareExit`/`closeReady`.
 5. **Close:** native close sends `prepare-close` → renderer dialog focuses Keep editing. Recovery waits for writes; discard drains and suppresses late writes before clearing both copies. Pending saves/exports block closure. Failure keeps designs open and re-enables actions.
 6. **Import copy:** native source/parser/image checks → immutable library entry → asynchronous copy read → session ticket check → new independent document. Dialog cancellation or a newer load cannot publish stale results.

@@ -81,3 +81,5 @@
 #assemblyDialog :is(#as-support,#as-systems,#as-outlines){margin:4px 5px 2px 0}
 #as-trials details{margin-left:8px}
 #assemblyDialog #as-canvas.panning{cursor:grabbing!important}
+
+#assemblyDialog #as-rays select{height:var(--row,34px);padding-inline:7px}

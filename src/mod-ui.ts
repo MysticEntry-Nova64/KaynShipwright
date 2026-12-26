@@ -4,6 +4,7 @@ import type { Variants, Preset } from './loadouts';
 import { supportedMods, explanation, modCost } from './hullmods';
 import { shieldMods, shieldReason } from './shield-mods';
 import { library } from './mod-library';
+import { fittedEffects } from './fitted-effects';
 export function drawMods(box: HTMLElement, p: Project, v: Variants, a: Preset, status: () => void) {
   box.innerHTML = '<div class="modRows"></div><button id="modAdd">Add modification…</button>';
   const summary = box.parentElement!.querySelector('summary')!,
@@ -30,7 +31,7 @@ export function drawMods(box: HTMLElement, p: Project, v: Variants, a: Preset, s
       if (bad) {
         hint.className = 'modProblem';
       }
-      if (other && !shieldMods.has(m.id)) {
+      if (other && !shieldMods.has(m.id) && !fittedEffects.has(m.id)) {
         hint.textContent += ' Remove from ' + other.name + ' before sharing.';
       }
       desc.append(hint);
@@ -50,7 +51,7 @@ export function drawMods(box: HTMLElement, p: Project, v: Variants, a: Preset, s
           hint.textContent = 'Already at 360°. Check for wasted coverage.';
           hint.className = 'modProblem';
         }
-      } else {
+      } else if (!fittedEffects.has(m.id)) {
         s.add(new Option('Permanent · 0 OP', 'perm'));
         const shared = new Option('Built-in · all variants', 'all');
         shared.disabled = !!other;

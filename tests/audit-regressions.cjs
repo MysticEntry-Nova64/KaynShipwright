@@ -162,10 +162,10 @@ const assert = require('node:assert/strict'),
       assert.deepEqual(await model(), before, 'tool switch cancels');
       await page.locator('#editTool').selectOption(tool);
       await start(selector);
-      await page.locator('#moreMenu summary').focus();
+      await page.locator('#reviewExport').focus();
       await page.keyboard.press('Enter');
-      await page.locator('#export').focus();
-      await page.keyboard.press('Enter');
+      await page.locator('#exportReviewFormat [value=ship]').press('Enter');
+      await page.locator('#exportReviewContinue').press('Enter');
       await page.locator('#status').filter({ hasText: 'Layout exported' }).waitFor();
       await page.keyboard.press('Escape');
       await page.mouse.up();
@@ -178,11 +178,11 @@ const assert = require('node:assert/strict'),
       }, packageParent);
       await start(selector);
       await clearStatus();
-      await page.locator('#moreMenu summary').focus();
+      await page.locator('#reviewExport').focus();
       await page.keyboard.press('Enter');
-      await page.locator('#exportPackage').focus();
-      await page.keyboard.press('Enter');
-      await page.locator('#packageConfirm').click();
+      await page.locator('#exportReviewFormat [value=package]').press('Enter');
+      await page.locator('#exportReviewContinue').press('Enter');
+      await page.locator('#packageConfirm').press('Enter');
       await page.locator('#status').filter({ hasText: 'Design package exported:' }).waitFor();
       const packageFolder = (await page.locator('#status').textContent()).slice(
         'Design package exported: '.length,

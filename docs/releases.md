@@ -1,6 +1,8 @@
 # Release history
 
-These notes track Shipwright through **2.4.5**. The original v2.0.1 Windows download was retired because it bundled five Starsector reference sprites. The [current source and build instructions](../README.md#tested-source) produce an editor that ships Verdant and reads those references from a player's own installation. Earlier prototypes and the Studio preview were prereleases.
+[2.5.0 · Windows x64](release-2.5.0.md)
+
+These notes track Shipwright through **2.5.0**. The original v2.0.1 Windows download was retired because it bundled five Starsector reference sprites. The [current source and build instructions](../README.md#tested-source) produce an editor that ships Verdant and reads those references from a player's own installation. Earlier prototypes and the Studio preview were prereleases.
 
 | Version | Change |
 | --- | --- |

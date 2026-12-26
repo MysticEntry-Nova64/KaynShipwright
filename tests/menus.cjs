@@ -112,7 +112,7 @@ delete env.ELECTRON_RUN_AS_NODE;
     await panel('#importDialog', 'Library');
     await click('#importClose');
     await click('#reviewExport');
-    await q('#exportReviewScope').selectOption('all');
+    await q('#exportReviewScope [value=all]').click();
     await panel('#exportReviewDialog', 'Review');
     await click('#exportReviewClose');
     await fileAction(p, '#exportPackage');
